@@ -1,6 +1,8 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/iZes9Qfg)
-# Exam #N: "Exam Title"
-## Student: s123456 LASTNAME FIRSTNAME 
+
+# Esame #1: "Ultima Corsa"
+
+## Studente: s361566 BERARDO CRISTIANO
 
 ## React Client Application Routes
 
@@ -41,9 +43,14 @@
 
 ## Users Credentials
 
-- username, password (plus any other requested info)
-- username, password (plus any other requested info)
+- username: mozart@gmail.com, password: mozart@gmail.com (nuovo utente, score 0)
+- username: sissi@gmail.com, password: sissi@gmail.com (utente con score 120)
+- username: franz@gmail.com, password: franz@gmail.com (utente con score 55)
 
 ## Use of AI Tools
+
 Briefly describe whether you used any AI tools (e.g., ChatGPT, GitHub Copilot, Claude) while working on this project, for which purposes (e.g., clarifying concepts, debugging, generating code), and how you verified or adapted their output.
 If you did not use any AI tools, simply state so.
+
+- Gemini Pro:
+  1. Generare lo script da eseguire con SQLiteStudio per creare il database e popolarlo con i dati della metropolitana di Vienna. Ho verificato con la mappa davanti che avesse inseito correttamente le stazioni, linee e collegamenti richiesti.
