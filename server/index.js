@@ -9,6 +9,8 @@ import expressListEndpoints from "express-list-endpoints";
 import { configurePassport } from "./config/passport.js";
 import { isLoggedIn } from "./middleware/authMiddleware.js";
 import { getEvents } from "./dao/event.js";
+import { sessionConfig } from "./config/session.js";
+import { corsOptions } from "./config/cors.js";
 
 // init express
 const app = new express();
@@ -19,24 +21,11 @@ app.use(morgan("dev"));
 
 configurePassport(passport);
 
-app.use(
-  session({
-    secret: "Secret",
-    resave: false,
-    saveUninitialized: false,
-  }),
-);
+app.use(session(sessionConfig));
 
 app.use(passport.authenticate("session"));
 
-app.use(
-  cors({
-    origin: "http://localhost:5173", // dev environment
-    optionsSuccessState: 200,
-    exposedHeaders: ["WWW-Authenticate"],
-    credentials: true,
-  }),
-);
+app.use(cors(corsOptions));
 
 app.get("/api/events", isLoggedIn, async (req, res) => {
   try {
