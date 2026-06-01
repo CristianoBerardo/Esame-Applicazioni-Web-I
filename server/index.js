@@ -1,43 +1,60 @@
 // imports
 import cors from "cors";
 import express from "express";
+import expressListEndpoints from "express-list-endpoints";
 import session from "express-session";
 import morgan from "morgan";
 import passport from "passport";
-import LocalStrategy from "passport-local";
-import expressListEndpoints from "express-list-endpoints";
-import { configurePassport } from "./config/passport.js";
-import { isLoggedIn } from "./middleware/authMiddleware.js";
-import { getEvents } from "./dao/event.js";
-import { sessionConfig } from "./config/session.js";
 import { corsOptions } from "./config/cors.js";
+import { configurePassport } from "./config/passport.js";
+import { sessionConfig } from "./config/session.js";
+import { isLoggedIn } from "./middleware/authMiddleware.js";
+import eventRouter from "./router/eventRouter.js";
+import sessionRouter from "./router/sessionRouter.js";
+import userRouter from "./router/userRouter.js";
+import routeRouter from "./router/routeRouter.js";
 
 // init express
 const app = new express();
 const port = 3001;
 
 app.use(express.json());
+
 app.use(morgan("dev"));
 
 configurePassport(passport);
-
 app.use(session(sessionConfig));
-
 app.use(passport.authenticate("session"));
 
 app.use(cors(corsOptions));
 
-app.get("/api/events", isLoggedIn, async (req, res) => {
-  try {
-    const events = await getEvents();
-    res.json(events);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+app.use("/api/v1/sessions", sessionRouter);
+app.use("/api/v1/events", isLoggedIn, eventRouter);
+app.use("/api/v1/users", isLoggedIn, userRouter);
+app.use("/api/v1/routes", isLoggedIn, routeRouter);
 
-app.get("/api", async (req, res) => {
-  await res.json(expressListEndpoints(app));
+
+app.get("/api", (req, res) => {
+  const list = [
+    ...expressListEndpoints(sessionRouter).map((e) => ({
+      ...e,
+      path: `/api/v1/sessions${e.path}`,
+    })),
+    ...expressListEndpoints(eventRouter).map((e) => ({
+      ...e,
+      path: `/api/v1/events${e.path}`,
+    })),
+    ...expressListEndpoints(userRouter).map((e) => ({
+      ...e,
+      path: `/api/v1/users${e.path}`,
+    })),
+    ...expressListEndpoints(routeRouter).map((e) => ({
+      ...e,
+      path: `/api/v1/routes${e.path}`,
+    })),
+  ];
+
+  res.json(list);
 });
 
 // activate the server

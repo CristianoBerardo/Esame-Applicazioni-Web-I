@@ -1,9 +1,9 @@
 import { db } from "../connection/connection.js";
 
-export const getNumerOfEvents = (rId) => {
+export const getNumerOfEvents = () => {
   return new Promise((resolve, reject) => {
-    const sql = "SELECT COUNT(*) AS count FROM events WHERE rId = ?";
-    db.get(sql, [rId], (err, row) => {
+    const sql = "SELECT COUNT(*) AS count FROM events";
+    db.get(sql, [], (err, row) => {
       if (err) reject(err);
       else if (!row || row === undefined) resolve(false);
       else

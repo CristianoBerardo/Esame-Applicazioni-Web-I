@@ -1,17 +1,17 @@
 import crypto from "crypto";
 import { db } from "../connection/connection.js";
 
-export const getUser = (mail, password) => {
+export const getUser = (email, password) => {
   return new Promise((resolve, reject) => {
-    const sql = "SELECT * FROM users WHERE mail = ?";
-    db.get(sql, [mail], (err, row) => {
+    const sql = "SELECT * FROM users WHERE email = ?";
+    db.get(sql, [email], (err, row) => {
       if (err) reject(err);
       else if (!row || row === undefined) resolve(false);
       else {
         const user = {
           uId: row.uId,
           nickname: row.nickname,
-          email: row.email,
+          // email: row.email,
           score: row.score,
         };
         crypto.scrypt(password, row.salt, 16, function (err, hashedPassword) {
@@ -32,8 +32,10 @@ export const getUser = (mail, password) => {
 
 export const addScore = (uId, score) => {
   return new Promise((resolve, reject) => {
-    const sql = "UPDATE users SET score = score + ? WHERE uId = ?";
-    db.run(sql, [score, uId], function (err) {
+    // const sql = "UPDATE users SET score = score + ? WHERE uId = ?";
+    const sql = "UPDATE users SET score = ? WHERE uId = ?";
+
+    db.run(sql, [score, uId], function (err, row) {
       if (err) reject(err);
       else resolve(this.changes);
     });
@@ -46,7 +48,7 @@ export const getScore = (uId) => {
     db.get(sql, [uId], (err, row) => {
       if (err) reject(err);
       else if (!row || row === undefined) resolve(false);
-      else resolve(row.score);
+      else resolve( row.score );
     });
   });
 };
