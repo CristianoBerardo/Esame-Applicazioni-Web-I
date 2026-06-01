@@ -10,9 +10,11 @@ import { configurePassport } from "./config/passport.js";
 import { sessionConfig } from "./config/session.js";
 import { isLoggedIn } from "./middleware/authMiddleware.js";
 import eventRouter from "./router/eventRouter.js";
-import sessionRouter from "./router/sessionRouter.js";
-import userRouter from "./router/userRouter.js";
+import lineRouter from "./router/lineRouter.js";
 import routeRouter from "./router/routeRouter.js";
+import sessionRouter from "./router/sessionRouter.js";
+import stationsRouter from "./router/stationsRouter.js";
+import userRouter from "./router/userRouter.js";
 
 // init express
 const app = new express();
@@ -32,7 +34,8 @@ app.use("/api/v1/sessions", sessionRouter);
 app.use("/api/v1/events", isLoggedIn, eventRouter);
 app.use("/api/v1/users", isLoggedIn, userRouter);
 app.use("/api/v1/routes", isLoggedIn, routeRouter);
-
+app.use("/api/v1/stations", isLoggedIn, stationsRouter);
+app.use("/api/v1/lines", isLoggedIn, lineRouter);
 
 app.get("/api", (req, res) => {
   const list = [
@@ -51,6 +54,14 @@ app.get("/api", (req, res) => {
     ...expressListEndpoints(routeRouter).map((e) => ({
       ...e,
       path: `/api/v1/routes${e.path}`,
+    })),
+    ...expressListEndpoints(stationsRouter).map((e) => ({
+      ...e,
+      path: `/api/v1/stations${e.path}`,
+    })),
+    ...expressListEndpoints(lineRouter).map((e) => ({
+      ...e,
+      path: `/api/v1/lines${e.path}`,
     })),
   ];
 

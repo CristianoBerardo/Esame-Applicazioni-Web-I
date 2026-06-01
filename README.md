@@ -54,3 +54,7 @@ If you did not use any AI tools, simply state so.
 
 - Gemini Pro:
   1. Generare lo script da eseguire con SQLiteStudio per creare il database e popolarlo con i dati della metropolitana di Vienna. Ho verificato con la mappa davanti che avesse inseito correttamente le stazioni, linee e collegamenti richiesti.
+  2. Confronto per verificare la correttezza di alcune REST API che avevo scritto ma sapevo che non rispettavano le caratteristiche REST.
+     Ad esempio:
+     - `GET /api/v1/events/random-event` è stata corretta in `GET /api/v1/events/random?limit=X`
+     - `GET /api/v1/lines-stations` è stata corretta in `GET /api/v1/lines?include=stations`
