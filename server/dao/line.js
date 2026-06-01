@@ -17,7 +17,7 @@ export const getLine = (lId) => {
   });
 };
 
-export const getAllLines = () => {
+export const getLines = () => {
   return new Promise((resolve, reject) => {
     const sql = "SELECT * FROM lines";
     db.all(sql, [], (err, rows) => {

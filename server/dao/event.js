@@ -1,19 +1,19 @@
 import { db } from "../connection/connection.js";
 
-export const getNumerOfEvents = () => {
-  return new Promise((resolve, reject) => {
-    const sql = "SELECT COUNT(*) AS count FROM events";
-    db.get(sql, [], (err, row) => {
-      if (err) reject(err);
-      else if (!row || row === undefined) resolve(false);
-      else
-        resolve({
-          first_id_event: 1,
-          last_id_event: row.count,
-        });
-    });
-  });
-};
+// export const getNumerOfEvents = () => {
+//   return new Promise((resolve, reject) => {
+//     const sql = "SELECT COUNT(*) AS count FROM events";
+//     db.get(sql, [], (err, row) => {
+//       if (err) reject(err);
+//       else if (!row || row === undefined) resolve(false);
+//       else
+//         resolve({
+//           first_id_event: 1,
+//           last_id_event: row.count,
+//         });
+//     });
+//   });
+// };
 
 export const getEvent = (eId) => {
   return new Promise((resolve, reject) => {

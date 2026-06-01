@@ -17,7 +17,7 @@ export const getStation = (sId) => {
   });
 };
 
-export const getStations = (sIds) => {
+export const getStationsByIds = (sIds) => {
   return new Promise((resolve, reject) => {
     if (!sIds || sIds.length === 0) {
       resolve([]);
@@ -39,7 +39,7 @@ export const getStations = (sIds) => {
   });
 };
 
-export const getAllStations = () => {
+export const getStations = () => {
   return new Promise((resolve, reject) => {
     const sql = "SELECT * FROM stations";
     db.all(sql, [], (err, rows) => {

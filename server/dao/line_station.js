@@ -21,7 +21,7 @@ export const getStationsByLine = (lId) => {
   });
 };
 
-export const getAllLineStations = () => {
+export const getAllLinesStations = () => {
   return new Promise((resolve, reject) => {
     const sql =
       "SELECT ls.lId, s.sId, s.name FROM line_stations ls JOIN stations s ON s.sId = ls.sId ORDER BY ls.lId, s.sId";
