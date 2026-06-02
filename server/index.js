@@ -1,7 +1,6 @@
 // imports
 import cors from "cors";
 import express from "express";
-import expressListEndpoints from "express-list-endpoints";
 import session from "express-session";
 import morgan from "morgan";
 import passport from "passport";
@@ -15,6 +14,7 @@ import routeRouter from "./router/routeRouter.js";
 import sessionRouter from "./router/sessionRouter.js";
 import stationsRouter from "./router/stationsRouter.js";
 import userRouter from "./router/userRouter.js";
+import apiRouter from "./router/services/apiRouter.js";
 
 // init express
 const app = new express();
@@ -37,36 +37,7 @@ app.use("/api/v1/routes", isLoggedIn, routeRouter);
 app.use("/api/v1/stations", isLoggedIn, stationsRouter);
 app.use("/api/v1/lines", isLoggedIn, lineRouter);
 
-app.get("/api", (req, res) => {
-  const list = [
-    ...expressListEndpoints(sessionRouter).map((e) => ({
-      ...e,
-      path: `/api/v1/sessions${e.path}`,
-    })),
-    ...expressListEndpoints(eventRouter).map((e) => ({
-      ...e,
-      path: `/api/v1/events${e.path}`,
-    })),
-    ...expressListEndpoints(userRouter).map((e) => ({
-      ...e,
-      path: `/api/v1/users${e.path}`,
-    })),
-    ...expressListEndpoints(routeRouter).map((e) => ({
-      ...e,
-      path: `/api/v1/routes${e.path}`,
-    })),
-    ...expressListEndpoints(stationsRouter).map((e) => ({
-      ...e,
-      path: `/api/v1/stations${e.path}`,
-    })),
-    ...expressListEndpoints(lineRouter).map((e) => ({
-      ...e,
-      path: `/api/v1/lines${e.path}`,
-    })),
-  ];
-
-  res.json(list);
-});
+app.use("/api", apiRouter);
 
 // activate the server
 app.listen(port, () => {
