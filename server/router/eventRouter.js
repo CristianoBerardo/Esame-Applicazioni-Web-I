@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { check, validationResult } from "express-validator";
 import { getEvents } from "../dao/event.js";
-import { randomEvents } from "../service/randomEventsService.js";
+import { randomEvents } from "../services/randomEventsService.js";
 
 const eventRouter = Router();
 
@@ -17,7 +17,7 @@ eventRouter.get("/", async (req, res) => {
 eventRouter.get("/random", [check("limit").isNumeric()], async (req, res) => {
   try {
     const errors = validationResult(req);
-    
+
     if (!errors.isEmpty()) {
       return res.status(400).json({
         errors: "Missing or invalid limit query parameter",
@@ -27,9 +27,8 @@ eventRouter.get("/random", [check("limit").isNumeric()], async (req, res) => {
     const events = await getEvents();
 
     const limit = parseInt(req.query.limit) || 1;
-    const randomEvents = randomEvents({ limit, events });
 
-    res.json(randomEvents);
+    res.json(randomEvents({ limit, events }));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

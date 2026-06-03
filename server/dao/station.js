@@ -1,5 +1,7 @@
 import { db } from "../connection/connection.js";
 
+// ! MIGLIORAMENTO:  Puoi fare la randomStation proprio in SQL
+
 export const getStation = (sId) => {
   return new Promise((resolve, reject) => {
     const sql = "SELECT * FROM stations WHERE sId = ?";
@@ -17,6 +19,7 @@ export const getStation = (sId) => {
   });
 };
 
+// Passo un array di sId e mi ritorna tutte le stazioni corrispondenti al posto di chiamare X volte getStation(sId)
 export const getStationsByIds = (sIds) => {
   return new Promise((resolve, reject) => {
     if (!sIds || sIds.length === 0) {

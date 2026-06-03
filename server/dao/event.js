@@ -15,6 +15,8 @@ import { db } from "../connection/connection.js";
 //   });
 // };
 
+// ! MIGLIORAMENTO: Come in route puoi migliorare utilizzando SQL il random
+
 export const getEvent = (eId) => {
   return new Promise((resolve, reject) => {
     const sql = "SELECT * FROM events WHERE eId = ?";
