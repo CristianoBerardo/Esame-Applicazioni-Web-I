@@ -1,11 +1,63 @@
 import "bootstrap/dist/css/bootstrap.min.css";
+import { useState } from "react";
+import { Route, Routes, useNavigate } from "react-router";
+import { logIn } from "./api/user";
+import LoginForm from "./components/LoginForm";
 import NavigationBar from "./components/NavigationBar";
 
 function App() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [{ nickname, score }, setUser] = useState({ nickname: "", score: 0 });
+
+  const navigate = useNavigate();
+
+  const handleLogin = async (credentials) => {
+    try {
+      const user = await logIn(credentials);
+      setLoggedIn(true);
+      setUser({ nickname: user.nickname, score: user.score });
+      navigate("/");
+    } catch (err) {
+      console.error("Login failed:", err);
+    }
+  };
+
+  const handleLogout = () => {
+    setLoggedIn(false);
+    setUser({ nickname: "", score: 0 });
+  };
+
+  // useEffect(() => {
+  //   const checkAuth = async () => {
+  //     try {
+  //       const user = await getUserInfo();
+  //       setLoggedIn(true);
+  //       setUser(user);
+  //     } catch (error) {
+  //       console.warn(error);
+  //     }
+  //   };
+  //   checkAuth();
+  // }, []);
+
   return (
-    <>
-      <NavigationBar />
-    </>
+    <Routes>
+      <Route
+        element={
+          <NavigationBar
+            loggedIn={loggedIn}
+            handleLogout={handleLogout}
+            nickname={nickname}
+          />
+        }
+      >
+        <Route path="/" element={<h1>Home Page</h1>} />
+        <Route
+          path="/login"
+          element={<LoginForm handleLogin={handleLogin} />}
+        />
+      </Route>
+    </Routes>
   );
 }
 
