@@ -52,3 +52,13 @@ export const getScore = (uId) => {
     });
   });
 };
+
+export const getRank = () => { 
+  return new Promise((resolve, reject) => {
+    const sql = "SELECT uId, nickname, score FROM users ORDER BY score DESC";
+    db.all(sql, [], (err, rows) => {
+      if (err) reject(err);
+      else resolve(rows);
+    });
+  });
+}

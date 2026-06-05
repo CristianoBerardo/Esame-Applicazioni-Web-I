@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { check, validationResult } from "express-validator";
-import { addScore, getScore } from "../dao/user.js";
+import { addScore, getRank, getScore } from "../dao/user.js";
 
 const userRouter = Router();
 
@@ -39,6 +39,15 @@ userRouter.patch("/score", [check("score").isNumeric()], async (req, res) => {
     } else {
       res.status(404).json({ error: "User not found" });
     }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+userRouter.get("/rank", async (req, res) => {
+  try {
+    const rank = await getRank();
+    res.json(rank);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
