@@ -4,6 +4,8 @@ import { Route, Routes, useNavigate } from "react-router";
 import { logIn } from "./api/user";
 import LoginForm from "./components/LoginForm";
 import NavigationBar from "./components/NavigationBar";
+import Ranking from "./components/Ranking";
+import Regole from "./components/Regole";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -51,7 +53,9 @@ function App() {
           />
         }
       >
-        <Route path="/" element={<h1>Home Page</h1>} />
+        <Route path="/" element={<h1>Welcome to the App</h1>} />
+        <Route path="/classifica" element={<Ranking loggedIn={loggedIn} />} />
+        <Route path="/regole" element={<Regole />} />
         <Route
           path="/login"
           element={<LoginForm handleLogin={handleLogin} />}

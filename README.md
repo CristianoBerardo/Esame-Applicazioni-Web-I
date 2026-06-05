@@ -58,3 +58,6 @@ If you did not use any AI tools, simply state so.
      Ad esempio:
      - `GET /api/v1/events/random-event` è stata corretta in `GET /api/v1/events/random?limit=X`
      - `GET /api/v1/lines-stations` è stata corretta in `GET /api/v1/lines?include=stations`
+
+- Claude:
+  1. Generazione delle regole di gioco in formato HTML

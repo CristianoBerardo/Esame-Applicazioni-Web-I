@@ -6,6 +6,7 @@ const logIn = async (credentials) => {
     headers: {
       "Content-Type": "application/json",
     },
+    credentials: "include",
     body: JSON.stringify(credentials),
   });
 
@@ -40,4 +41,16 @@ const getUserInfo = async () => {
   }
 };
 
-export { getUserInfo, logIn, logOut };
+const getRanking = async () => {
+  const response = await fetch(`${API_BASE_URL}/v1/users/rank`, {
+    credentials: "include",
+  });
+  const ranking = await response.json();
+  if (response.ok) {
+    return ranking;
+  } else {
+    throw ranking.error;
+  }
+};
+
+export { getRanking, getUserInfo, logIn, logOut };
