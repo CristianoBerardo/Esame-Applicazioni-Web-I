@@ -1,4 +1,4 @@
-import { Button, Container, Navbar } from "react-bootstrap";
+import { Container, Navbar } from "react-bootstrap";
 import { FaUserCircle } from "react-icons/fa";
 import { Link, Outlet } from "react-router";
 import logo from "../assets/logo.png";
@@ -8,7 +8,7 @@ export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
     <>
       <Navbar bg="light" expand="lg">
         <Container fluid>
-          <Navbar.Brand href="/">
+          <Navbar.Brand as={Link} to="/">
             <img
               alt=""
               src={logo}
@@ -16,9 +16,7 @@ export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
               height="30"
               className="d-inline-block align-top"
             />{" "}
-            <Navbar.Text>
-              <Link to="/">Corsa Critica</Link>
-            </Navbar.Text>
+            <Navbar.Text>Corsa Critica</Navbar.Text>
           </Navbar.Brand>
 
           <Navbar.Collapse id="basic-navbar-nav">
@@ -33,16 +31,16 @@ export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
               <>
                 <Navbar.Text>{nickname}</Navbar.Text>
 
-                <Button variant="link" href="/" onClick={handleLogout}>
+                <Link variant="link" to="/" onClick={handleLogout}>
                   Logout
-                </Button>
+                </Link>
               </>
             )}
             {!loggedIn && (
               <Navbar.Text>
-                <Button variant="link" href="/login">
+                <Link variant="link" to="/login">
                   Login
-                </Button>
+                </Link>
               </Navbar.Text>
             )}
             <Navbar.Brand>
