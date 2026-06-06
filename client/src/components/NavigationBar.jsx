@@ -23,7 +23,7 @@ export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
 
           <Navbar.Collapse id="basic-navbar-nav">
             <Navbar.Text>
-              <Link to="/classifica">Classifica</Link>
+              {loggedIn && <Link to="/classifica">Classifica</Link>}
               <Link to="/regole">Regole</Link>
             </Navbar.Text>
           </Navbar.Collapse>

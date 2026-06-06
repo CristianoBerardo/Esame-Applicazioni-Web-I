@@ -6,6 +6,7 @@ import LoginForm from "./components/LoginForm";
 import NavigationBar from "./components/NavigationBar";
 import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
+import Monete from "./components/Monete";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -53,7 +54,7 @@ function App() {
           />
         }
       >
-        <Route path="/" element={<h1>Welcome to the App</h1>} />
+        <Route path="/" element={ <Monete monete={[1, 2, 3, 4, 5]} />} />
         <Route path="/classifica" element={<Ranking loggedIn={loggedIn} />} />
         <Route path="/regole" element={<Regole />} />
         <Route
