@@ -1,19 +1,22 @@
 import "bootstrap/dist/css/bootstrap.min.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router";
+import { getGame } from "./api/game";
+import { getStation } from "./api/station";
 import { logIn } from "./api/user";
 import LoginForm from "./components/LoginForm";
+import Monete from "./components/Monete";
 import NavigationBar from "./components/NavigationBar";
 import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
-import Monete from "./components/Monete";
 import RouteTable from "./components/RouteTable";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [{ nickname, score }, setUser] = useState({ nickname: "", score: 0 });
-  const [startStation, setStartStation] = useState("Stazione prova 1");
-  const [endStation, setEndStation] = useState("Stazione prova 2");
+  const [startStation, setStartStation] = useState("");
+  const [endStation, setEndStation] = useState("");
+  const [percorsiPossibili, setPercorsiPossibili] = useState([]);
 
   const navigate = useNavigate();
 
@@ -33,18 +36,33 @@ function App() {
     setUser({ nickname: "", score: 0 });
   };
 
-  // useEffect(() => {
-  //   const checkAuth = async () => {
-  //     try {
-  //       const user = await getUserInfo();
-  //       setLoggedIn(true);
-  //       setUser(user);
-  //     } catch (error) {
-  //       console.warn(error);
-  //     }
-  //   };
-  //   checkAuth();
-  // }, []);
+  const fetchGameData = async () => {
+    try {
+      const gameData = await getGame();
+      const stazioneInizio = gameData.stazioneInizioId;
+      const stazioneFine = gameData.stazioneFineId;
+
+      console.log("Game data fetched:", gameData);
+
+      const stazioneInizioName = await getStation(stazioneInizio);
+      const stazioneFineName = await getStation(stazioneFine);
+
+      setStartStation(stazioneInizioName.name);
+      setEndStation(stazioneFineName.name);
+      setPercorsiPossibili(gameData.percorsiPossibili);
+    } catch (error) {
+      console.error("Error fetching game data:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (loggedIn) {
+      async function initializeGame() {
+        await fetchGameData();
+      }
+      initializeGame();
+    }
+  }, [loggedIn]);
 
   return (
     <Routes>
@@ -62,7 +80,11 @@ function App() {
           element={
             <>
               <Monete monete={score} />
-              <RouteTable loggedIn={loggedIn} startStation={startStation} endStation={endStation} />
+              <RouteTable
+                loggedIn={loggedIn}
+                startStation={startStation}
+                endStation={endStation}
+              />
             </>
           }
         />

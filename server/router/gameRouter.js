@@ -5,7 +5,7 @@ const gameRouter = Router();
 
 gameRouter.get("/start", async (req, res) => {
   const result = await generaPartita();
-  res.json({ result });
+  res.json(result);
 });
 
 export default gameRouter;
