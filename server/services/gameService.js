@@ -2,8 +2,8 @@ function buildAdjacencyList(rotte) {
   const graph = new Map();
 
   rotte.forEach((rotta) => {
-    const s1 = rotta.stazione1ID;
-    const s2 = rotta.stazione2Id;
+    const s1 = rotta.s1.sId;
+    const s2 = rotta.s2.sId;
 
     // Se la stazione 1 non esiste ancora nel grafo, inizializzala
     if (!graph.has(s1)) graph.set(s1, []);
@@ -18,7 +18,7 @@ function buildAdjacencyList(rotte) {
   return graph;
 }
 
-function findValidEndStations(stazioneInizio, graph, minDistance = 3) {
+function findValidEndStations(stazioneInizio, graph, minDistance = 4) {
   const distances = {}; // Tiene traccia della distanza da stazioneInizio a ogni stazione
   const queue = [stazioneInizio]; // Coda per la BFS
   const candidatiValidi = [];
@@ -51,42 +51,50 @@ function findValidEndStations(stazioneInizio, graph, minDistance = 3) {
   return candidatiValidi;
 }
 
-function findValidEndStations(stazioneInizio, graph, minDistance = 3) {
-  const distances = {}; // Tiene traccia della distanza da stazioneInizio a ogni stazione
-  const queue = [stazioneInizio]; // Coda per la BFS
-  const candidatiValidi = [];
+/**
+ * Trova tutti i percorsi possibili tra una stazione di inizio e una di fine.
+ * Ritorna un array di array, dove ogni sotto-array è un percorso (es. [[1, 2, 4], [1, 3, 4]])
+ */
+function findAllPaths(stazioneInizio, stazioneFine, graph) {
+  const allPaths = [];
+  const visited = new Set(); // Per evitare cicli infiniti nello stesso percorso
 
-  // La stazione di partenza ha distanza 0 da se stessa
-  distances[stazioneInizio] = 0;
+  // Funzione ricorsiva interna per la DFS
+  function dfs(nodoCorrente, percorsoCorrente) {
+    // Segna il nodo come visitato per questo specifico percorso
+    visited.add(nodoCorrente);
+    percorsoCorrente.push(nodoCorrente);
 
-  while (queue.length > 0) {
-    const attuale = queue.shift(); // Estrae il primo elemento dalla coda
-    const distAttuale = distances[attuale];
-
-    // Prendi i vicini della stazione attuale
-    const vicini = graph.get(attuale) || [];
-
-    for (const vicino of vicini) {
-      // Se il vicino non è ancora stato visitato
-      if (distances[vicino] === undefined) {
-        // La sua distanza sarà la distanza della stazione attuale + 1
-        distances[vicino] = distAttuale + 1;
-        queue.push(vicino); // Aggiungi alla coda per esplorare i suoi vicini dopo
-
-        // Se rispetta il requisito delle 3 fermate, lo salviamo come candidato
-        if (distances[vicino] >= minDistance) {
-          candidatiValidi.push(vicino);
+    // Caso base: siamo arrivati a destinazione
+    if (nodoCorrente === stazioneFine) {
+      // Trovato! Ne facciamo una copia superficiale e lo salviamo
+      allPaths.push([...percorsoCorrente]);
+    } else {
+      // Se non siamo arrivati, esploriamo i vicini
+      const vicini = graph.get(nodoCorrente) || [];
+      for (const vicino of vicini) {
+        // Visitiamo il vicino solo se non ci siamo già passati in questo percorso
+        if (!visited.has(vicino)) {
+          dfs(vicino, percorsoCorrente);
         }
       }
     }
+
+    // Backtracking: abbiamo finito di esplorare questo nodo per questo percorso.
+    // Lo rimuoviamo dal percorso e dai visitati così altre ramificazioni possono usarlo.
+    percorsoCorrente.pop();
+    visited.delete(nodoCorrente);
   }
 
-  return candidatiValidi;
+  // Facciamo partire la ricerca
+  dfs(stazioneInizio, []);
+
+  return allPaths;
 }
 
-import { getRoutes } from "../../dao/route.js";
+import { getRoutes } from "../dao/route.js";
 
-export async function generaPartita() {
+export const generaPartita = async () => {
   // 1. Recupera i segmenti dal DB tramite il DAO
   const rotte = await getRoutes();
 
@@ -118,9 +126,10 @@ export async function generaPartita() {
 
   // Se dopo aver girato tutte le stazioni non troviamo combinazioni (es. grafo troppo piccolo)
   if (candidatiValidi.length === 0) {
-    throw new Error(
-      "Impossibile trovare due stazioni distanti almeno 3 fermate nella rete attuale.",
-    );
+    return {
+      error:
+        "Impossibile trovare due stazioni distanti almeno 3 fermate nella rete attuale.",
+    };
   }
 
   // 4. Scegli randomicamente una sola stazione tra i candidati validi rimasti
@@ -129,9 +138,13 @@ export async function generaPartita() {
   );
   const stazioneFine = candidatiValidi[randomCandidatoIndex];
 
+  // 5. TROVA TUTTI I PERCORSI POSSIBILI TRA LE DUE STAZIONI
+  const percorsiPossibili = findAllPaths(stazioneInizio, stazioneFine, graph);
+
   // Restituisci i dati della partita
   return {
     stazioneInizioId: stazioneInizio,
     stazioneFineId: stazioneFine,
+    percorsiPossibili: percorsiPossibili, // Aggiunto questo!
   };
-}
+};

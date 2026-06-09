@@ -12,6 +12,8 @@ import RouteTable from "./components/RouteTable";
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [{ nickname, score }, setUser] = useState({ nickname: "", score: 0 });
+  const [startStation, setStartStation] = useState("Stazione prova 1");
+  const [endStation, setEndStation] = useState("Stazione prova 2");
 
   const navigate = useNavigate();
 
@@ -60,7 +62,7 @@ function App() {
           element={
             <>
               <Monete monete={score} />
-              <RouteTable loggedIn={loggedIn} />
+              <RouteTable loggedIn={loggedIn} startStation={startStation} endStation={endStation} />
             </>
           }
         />

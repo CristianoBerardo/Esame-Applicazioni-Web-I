@@ -3,10 +3,11 @@ import { Button, Col, Container, Row, Table } from "react-bootstrap";
 import { FaLongArrowAltRight } from "react-icons/fa";
 import { FaMinus } from "react-icons/fa6";
 import { IoMdAdd } from "react-icons/io";
+import mappa_vuota from "../assets/mappa_vuota.png";
 
 import { getRoutes } from "../api/route";
 
-export default function RouteTable({ loggedIn }) {
+export default function RouteTable({ loggedIn, startStation, endStation }) {
   const [routeData, setRouteData] = useState([]);
   const [userRoutes, setUserRoutes] = useState([]);
 
@@ -56,92 +57,117 @@ export default function RouteTable({ loggedIn }) {
           <>
             <Row>
               <Col>
-                <h2 className="text-center mt-5">Seleziona le rotte</h2>
-                <Container className="d-flex justify-content-end mt-3">
-                  <Table hover className="mt-4">
-                    <thead>
-                      <tr>
-                        <th>Inizio</th>
-                        <th></th>
-                        <th>Fine</th>
-                        <th>Aggiungi rotta</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {routeData.map((route) => {
-                        // verifico se questa rotta è già presente nell'array dell'utente
-                        const isSelected = userRoutes.some(
-                          (r) => r.rId === route.rId,
-                        );
+                <h2 className="text-center mt-5">Metro</h2>
 
-                        return (
-                          // se presente metto "table-secondary"
-                          <tr
-                            key={route.rId}
-                            className={
-                              isSelected ? "table-secondary text-muted" : ""
-                            }
-                          >
-                            <td>{route.s1.name}</td>
-                            <td>
-                              <FaLongArrowAltRight />
-                            </td>
-                            <td>{route.s2.name}</td>
-                            <td>
-                              <Container className="d-flex justify-content-center">
-                                <Button
-                                  variant="link"
-                                  disabled={isSelected}
-                                  onClick={() =>
-                                    setUserRoutes((prevRoutes) => {
-                                      const alreadyExists = prevRoutes.some(
-                                        (r) => r.rId === route.rId,
-                                      );
-                                      if (alreadyExists) {
-                                        return prevRoutes;
-                                      }
-                                      return [...prevRoutes, route];
-                                    })
-                                  }
-                                >
-                                  <IoMdAdd size={30} />
-                                </Button>
-
-                                <Button
-                                  variant="link"
-                                  disabled={!isSelected}
-                                  onClick={() =>
-                                    setUserRoutes((prevRoutes) =>
-                                      prevRoutes.filter(
-                                        (r) => r.rId !== route.rId,
-                                      ),
-                                    )
-                                  }
-                                >
-                                  <FaMinus size={30} className="ms-3" />
-                                </Button>
-                              </Container>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </Table>
-                </Container>
+                <img
+                  src={mappa_vuota}
+                  alt="Mappa vuota"
+                  className="img-fluid mt-3"
+                />
+                <Row>
+                  <p>
+                    <strong>Stazione di partenza</strong>: {startStation}
+                  </p>
+                  <p>
+                    <strong>Stazione di arrivo</strong>: {endStation}
+                  </p>
+                </Row>
               </Col>
               <Col>
-                <h2 className="text-center mt-5">Rotte selezionate:</h2>
-                <Container className="d-flex flex-column align-items-center mt-5">
-                  {userRoutes.map((route) => (
-                    <span key={route.rId} className="ms-2">
-                      {route.s1.name} <FaLongArrowAltRight /> {route.s2.name}{" "}
-                      <br />
-                    </span>
-                  ))}
+                  <h2 className="text-center mt-5 mb-3">Selezione rotte</h2>
+                <div style={{ maxHeight: "550px", overflowY: "auto" }}>
+                  <Container className="d-flex justify-content-end">
+                    <Table hover className="mt-4">
+                      <thead>
+                        <tr>
+                          <th>Inizio</th>
+                          <th></th>
+                          <th>Fine</th>
+                          <th>Aggiungi rotta</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {routeData.map((route) => {
+                          // verifico se questa rotta è già presente nell'array dell'utente
+                          const isSelected = userRoutes.some(
+                            (r) => r.rId === route.rId,
+                          );
 
-                  {userRoutes.length === 0 && (
-                    <p className="text-muted">Nessuna rotta selezionata.</p>
-                  )}
+                          return (
+                            // se presente metto "table-secondary"
+                            <tr
+                              key={route.rId}
+                              className={
+                                isSelected ? "table-secondary text-muted" : ""
+                              }
+                            >
+                              <td>{route.s1.name}</td>
+                              <td>
+                                <FaLongArrowAltRight />
+                              </td>
+                              <td>{route.s2.name}</td>
+                              <td>
+                                <Container className="d-flex justify-content-center">
+                                  <Button
+                                    variant="link"
+                                    disabled={isSelected}
+                                    onClick={() =>
+                                      setUserRoutes((prevRoutes) => {
+                                        const alreadyExists = prevRoutes.some(
+                                          (r) => r.rId === route.rId,
+                                        );
+                                        if (alreadyExists) {
+                                          return prevRoutes;
+                                        }
+                                        return [...prevRoutes, route];
+                                      })
+                                    }
+                                  >
+                                    <IoMdAdd size={30} />
+                                  </Button>
+
+                                  <Button
+                                    variant="link"
+                                    disabled={!isSelected}
+                                    onClick={() =>
+                                      setUserRoutes((prevRoutes) =>
+                                        prevRoutes.filter(
+                                          (r) => r.rId !== route.rId,
+                                        ),
+                                      )
+                                    }
+                                  >
+                                    <FaMinus size={30} className="ms-3" />
+                                  </Button>
+                                </Container>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </Table>
+                  </Container>
+                </div>
+              </Col>
+              <Col className="d-flex flex-column pb-4">
+                <h2 className="text-center mt-5 mb-5">Rotte selezionate:</h2>
+                <Row>
+                  <div style={{ maxHeight: "450px", overflowY: "auto" }}>
+                    <Container className="d-flex flex-column align-items-center">
+                      {userRoutes.map((route) => (
+                        <span key={route.rId} className="ms-2">
+                          {route.s1.name} <FaLongArrowAltRight />{" "}
+                          {route.s2.name} <br />
+                        </span>
+                      ))}
+
+                      {userRoutes.length === 0 && (
+                        <p className="text-muted">Nessuna rotta selezionata.</p>
+                      )}
+                    </Container>
+                  </div>
+                </Row>
+                <Row className="mt-auto">
                   <Container className="d-flex justify-content-center mt-4">
                     <Button
                       type="submit"
@@ -161,7 +187,7 @@ export default function RouteTable({ loggedIn }) {
                       Cancella
                     </Button>
                   </Container>
-                </Container>
+                </Row>
               </Col>
             </Row>
           </>

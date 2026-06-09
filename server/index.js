@@ -15,6 +15,7 @@ import sessionRouter from "./router/sessionRouter.js";
 import stationsRouter from "./router/stationsRouter.js";
 import userRouter from "./router/userRouter.js";
 import apiRouter from "./router/services/apiRouter.js";
+import gameRouter from "./router/gameRouter.js";
 
 // init express
 const app = new express();
@@ -36,6 +37,8 @@ app.use("/api/v1/users", isLoggedIn, userRouter);
 app.use("/api/v1/routes", isLoggedIn, routeRouter);
 app.use("/api/v1/stations", isLoggedIn, stationsRouter);
 app.use("/api/v1/lines", isLoggedIn, lineRouter);
+
+app.use("/api/v1/game", isLoggedIn, gameRouter);
 
 app.use("/api", apiRouter);
 
