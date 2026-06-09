@@ -4,8 +4,9 @@ import { Route, Routes, useNavigate } from "react-router";
 import { getGame } from "./api/game";
 import { getStation } from "./api/station";
 import { logIn } from "./api/user";
+import "./App.css";
 import LoginForm from "./components/LoginForm";
-import Monete from "./components/Monete";
+import MetroMap from "./components/MetroMap";
 import NavigationBar from "./components/NavigationBar";
 import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
@@ -78,16 +79,18 @@ function App() {
         <Route
           path="/"
           element={
-            <>
-              <Monete monete={score} />
-              <RouteTable
-                loggedIn={loggedIn}
-                startStation={startStation}
-                endStation={endStation}
-              />
-            </>
+            <MetroMap loggedIn={loggedIn} />
+            // <>
+            //   <Monete monete={score} />
+            //   <RouteTable
+            //     loggedIn={loggedIn}
+            //     startStation={startStation}
+            //     endStation={endStation}
+            //   />
+            // </>
           }
         />
+        <Route path="/percorso" element={<RouteTable loggedIn={loggedIn} />} />
         <Route path="/classifica" element={<Ranking loggedIn={loggedIn} />} />
         <Route path="/regole" element={<Regole />} />
         <Route
