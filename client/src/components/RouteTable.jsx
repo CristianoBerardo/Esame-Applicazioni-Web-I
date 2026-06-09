@@ -4,10 +4,11 @@ import { FaLongArrowAltRight } from "react-icons/fa";
 import { FaMinus } from "react-icons/fa6";
 import { IoMdAdd } from "react-icons/io";
 import mappa_vuota from "../assets/mappa_vuota.png";
+import Monete from "./Monete";
 
 import { getRoutes } from "../api/route";
 
-export default function RouteTable({ loggedIn, startStation, endStation }) {
+export default function RouteTable({ loggedIn, startStation, endStation, monete }) {
   const [routeData, setRouteData] = useState([]);
   const [userRoutes, setUserRoutes] = useState([]);
 
@@ -55,6 +56,7 @@ export default function RouteTable({ loggedIn, startStation, endStation }) {
 
         {loggedIn && (
           <>
+            <Monete monete={monete} />
             <Row>
               <Col>
                 <h2 className="text-center mt-5">Metro</h2>
@@ -74,7 +76,7 @@ export default function RouteTable({ loggedIn, startStation, endStation }) {
                 </Row>
               </Col>
               <Col>
-                  <h2 className="text-center mt-5 mb-3">Selezione rotte</h2>
+                <h2 className="text-center mt-5 mb-3">Selezione rotte</h2>
                 <div style={{ maxHeight: "550px", overflowY: "auto" }}>
                   <Container className="d-flex justify-content-end">
                     <Table hover className="mt-4">

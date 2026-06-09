@@ -90,7 +90,17 @@ function App() {
             // </>
           }
         />
-        <Route path="/percorso" element={<RouteTable loggedIn={loggedIn} />} />
+        <Route
+          path="/percorso"
+          element={
+            <RouteTable
+              loggedIn={loggedIn}
+              startStation={startStation}
+              endStation={endStation}
+              monete={score}
+            />
+          }
+        />
         <Route path="/classifica" element={<Ranking loggedIn={loggedIn} />} />
         <Route path="/regole" element={<Regole />} />
         <Route
