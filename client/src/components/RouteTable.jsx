@@ -1,52 +1,80 @@
-import { useEffect, useState } from "react";
+import { Fragment } from "react";
 import { Button, Col, Container, Row, Table } from "react-bootstrap";
-import { FaLongArrowAltRight } from "react-icons/fa";
-import { FaMinus } from "react-icons/fa6";
+import { FaArrowsLeftRight, FaMinus } from "react-icons/fa6";
 import { IoMdAdd } from "react-icons/io";
 import mappa_vuota from "../assets/mappa_vuota.png";
 import Monete from "./Monete";
 
-import { getRoutes } from "../api/route";
+// import { getRoutes } from "../api/route";
+import { Link } from "react-router";
 
-export default function RouteTable({ loggedIn, startStation, endStation, monete }) {
-  const [routeData, setRouteData] = useState([]);
-  const [userRoutes, setUserRoutes] = useState([]);
+export default function RouteTable({
+  loggedIn,
+  startStation,
+  endStation,
+  monete,
+  routeData,
+  userRoutes,
+  handleRouteSelection,
+  handleRouteDeselection,
+  removeAllUserRoutes,
+  validateUserRoutes,
+  //! PER DEBUG
+  percorsiPossibili,
+}) {
+  // ! PASSATE in App.jsx
+  // const [routeData, setRouteData] = useState([]);
+  // const [aa, setUserRoutes] = useState([]);
 
-  useEffect(() => {
-    const fetchRouteData = async () => {
-      try {
-        const data = await getRoutes();
+  // useEffect(() => {
+  //   const fetchRouteData = async () => {
+  //     try {
+  //       const data = await getRoutes();
 
-        const expandedData = data.flatMap((route) => {
-          return [
-            {
-              rId: `${route.rId}_A`,
-              s1: { name: route.s1.name, sId: route.s1.sId },
-              s2: { name: route.s2.name, sId: route.s2.sId },
-            },
-            {
-              rId: `${route.rId}_B`,
-              s1: { name: route.s2.name, sId: route.s2.sId },
-              s2: { name: route.s1.name, sId: route.s1.sId },
-            },
-          ];
-        });
+  //       const expandedData = data.flatMap((route) => {
+  //         return [
+  //           {
+  //             rId: `${route.rId}_A`,
+  //             s1: { name: route.s1.name, sId: route.s1.sId },
+  //             s2: { name: route.s2.name, sId: route.s2.sId },
+  //           },
+  //           // * Le specifiche dicono che sono bidirezionali
+  //           // {
+  //           //   rId: `${route.rId}_B`,
+  //           //   s1: { name: route.s2.name, sId: route.s2.sId },
+  //           //   s2: { name: route.s1.name, sId: route.s1.sId },
+  //           // },
+  //         ];
+  //       });
 
-        console.log("Fetched route data:", expandedData);
+  //       console.log("Fetched route data:", expandedData);
 
-        setRouteData(expandedData);
-      } catch (error) {
-        console.error("Error fetching route data:", error);
-      }
-    };
+  //       setRouteData(expandedData);
+  //     } catch (error) {
+  //       console.error("Error fetching route data:", error);
+  //     }
+  //   };
 
-    if (loggedIn) {
-      fetchRouteData();
-    }
-  }, [loggedIn]);
+  //   if (loggedIn) {
+  //     fetchRouteData();
+  //   }
+  // }, [loggedIn]);
 
+  //! NOTA LE STAZIONI SONO BIDIREZIONALI E POSSONO ESSERE SELEZIONATE SOLO UNA VOLTA
   return (
     <>
+      <p>
+        percorsi possibili:
+        {percorsiPossibili.map((percorso, index) => (
+          <Fragment key={index}>
+            {percorso.map((indice, subIndex) => (
+              <span key={subIndex}> {indice} </span>
+            ))}
+            {/* Renderizza il separatore solo se non è l'ultimo elemento */}
+            {index < percorsiPossibili.length - 1 && <p></p>}
+          </Fragment>
+        ))}
+      </p>
       <Container fluid className="d-flex flex-column align-items-center">
         {!loggedIn && (
           <p className="text-center">
@@ -82,9 +110,9 @@ export default function RouteTable({ loggedIn, startStation, endStation, monete 
                     <Table hover className="mt-4">
                       <thead>
                         <tr>
-                          <th>Inizio</th>
+                          <th>Stazione 1</th>
                           <th></th>
-                          <th>Fine</th>
+                          <th>Stazione 2</th>
                           <th>Aggiungi rotta</th>
                         </tr>
                       </thead>
@@ -103,26 +131,31 @@ export default function RouteTable({ loggedIn, startStation, endStation, monete 
                                 isSelected ? "table-secondary text-muted" : ""
                               }
                             >
-                              <td>{route.s1.name}</td>
                               <td>
-                                <FaLongArrowAltRight />
+                                {route.s1.name} <strong> {route.s1.sId}</strong>
                               </td>
-                              <td>{route.s2.name}</td>
+                              <td>
+                                <FaArrowsLeftRight />
+                              </td>
+                              <td>
+                                {route.s2.name} <strong> {route.s2.sId}</strong>
+                              </td>
                               <td>
                                 <Container className="d-flex justify-content-center">
                                   <Button
                                     variant="link"
                                     disabled={isSelected}
                                     onClick={() =>
-                                      setUserRoutes((prevRoutes) => {
-                                        const alreadyExists = prevRoutes.some(
-                                          (r) => r.rId === route.rId,
-                                        );
-                                        if (alreadyExists) {
-                                          return prevRoutes;
-                                        }
-                                        return [...prevRoutes, route];
-                                      })
+                                      // setUserRoutes((prevRoutes) => {
+                                      //   const alreadyExists = prevRoutes.some(
+                                      //     (r) => r.rId === route.rId,
+                                      //   );
+                                      //   if (alreadyExists) {
+                                      //     return prevRoutes;
+                                      //   }
+                                      //   return [...prevRoutes, route];
+                                      // })
+                                      handleRouteSelection(route)
                                     }
                                   >
                                     <IoMdAdd size={30} />
@@ -132,11 +165,12 @@ export default function RouteTable({ loggedIn, startStation, endStation, monete 
                                     variant="link"
                                     disabled={!isSelected}
                                     onClick={() =>
-                                      setUserRoutes((prevRoutes) =>
-                                        prevRoutes.filter(
-                                          (r) => r.rId !== route.rId,
-                                        ),
-                                      )
+                                      // setUserRoutes((prevRoutes) =>
+                                      //   prevRoutes.filter(
+                                      //     (r) => r.rId !== route.rId,
+                                      //   ),
+                                      // )
+                                      handleRouteDeselection(route)
                                     }
                                   >
                                     <FaMinus size={30} className="ms-3" />
@@ -158,8 +192,8 @@ export default function RouteTable({ loggedIn, startStation, endStation, monete 
                     <Container className="d-flex flex-column align-items-center">
                       {userRoutes.map((route) => (
                         <span key={route.rId} className="ms-2">
-                          {route.s1.name} <FaLongArrowAltRight />{" "}
-                          {route.s2.name} <br />
+                          {route.s1.name} <FaArrowsLeftRight /> {route.s2.name}{" "}
+                          <br />
                         </span>
                       ))}
 
@@ -172,9 +206,12 @@ export default function RouteTable({ loggedIn, startStation, endStation, monete 
                 <Row className="mt-auto">
                   <Container className="d-flex justify-content-center mt-4">
                     <Button
+                      as={Link}
+                      to="/events"
                       type="submit"
                       variant="outline-primary"
                       className="mt-3 me-3"
+                      onClick={validateUserRoutes}
                     >
                       Invia
                     </Button>
@@ -183,7 +220,8 @@ export default function RouteTable({ loggedIn, startStation, endStation, monete 
                       variant="outline-danger"
                       className="mt-3"
                       onClick={() => {
-                        setUserRoutes([]);
+                        // setUserRoutes([]);
+                        removeAllUserRoutes();
                       }}
                     >
                       Cancella
