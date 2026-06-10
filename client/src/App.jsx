@@ -13,6 +13,7 @@ import NavigationBar from "./components/NavigationBar";
 import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
 import RouteTable from "./components/RouteTable";
+import { getRandomEvent } from "./api/event";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -25,6 +26,8 @@ function App() {
   const [userRoutes, setUserRoutes] = useState([]);
 
   const [isUserRoutesValid, setIsUserRoutesValid] = useState(false);
+
+  const [eventi, setEventi] = useState([]);
 
   const navigate = useNavigate();
 
@@ -157,6 +160,16 @@ function App() {
 
   // ! FINE VERSIONE ESTESA ----------------- CANCELLARE PRIMA DI CONSEGNARE
 
+  const fetchEvents = async (eventsNumber) => { 
+    try { 
+      const events = await getRandomEvent(eventsNumber);
+      console.log("Events fetched:", events);
+      setEventi(events);
+    } catch (error) {
+      console.log("Error fetching events data:", error);
+    }
+  }
+
   const fetchGameData = async () => {
     try {
       const gameData = await getGame();
@@ -251,6 +264,7 @@ function App() {
               handleRouteDeselection={handleRouteDeselection}
               removeAllUserRoutes={removeAllUserRoutes}
               validateUserRoutes={validateUserRoutes}
+              fetchEvents={fetchEvents}
               //! PER DEBUG
               percorsiPossibili={percorsiPossibili}
             />
@@ -262,6 +276,7 @@ function App() {
             <EventPage
               loggedIn={loggedIn}
               userRoutes={userRoutes}
+              eventi={eventi}
               // percorsiPossibili={percorsiPossibili}
               isUserRoutesValid={isUserRoutesValid}
             />

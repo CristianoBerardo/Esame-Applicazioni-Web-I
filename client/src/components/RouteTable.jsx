@@ -19,6 +19,7 @@ export default function RouteTable({
   handleRouteDeselection,
   removeAllUserRoutes,
   validateUserRoutes,
+  fetchEvents,
   //! PER DEBUG
   percorsiPossibili,
 }) {
@@ -211,7 +212,10 @@ export default function RouteTable({
                       type="submit"
                       variant="outline-primary"
                       className="mt-3 me-3"
-                      onClick={validateUserRoutes}
+                      onClick={() => {
+                        validateUserRoutes();
+                        fetchEvents(userRoutes.length); // Fetch events based on selected routes
+                      }}
                     >
                       Invia
                     </Button>
