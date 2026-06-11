@@ -1,0 +1,1 @@
+export const NUMERO_MONETE_INIZIALI = 20;

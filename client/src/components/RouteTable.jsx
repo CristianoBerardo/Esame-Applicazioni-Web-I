@@ -4,6 +4,7 @@ import { FaArrowsLeftRight, FaMinus } from "react-icons/fa6";
 import { IoMdAdd } from "react-icons/io";
 import mappa_vuota from "../assets/mappa_vuota.png";
 import Monete from "./Monete";
+import { NUMERO_MONETE_INIZIALI } from "../config/start_game";
 
 // import { getRoutes } from "../api/route";
 import { Link } from "react-router";
@@ -12,7 +13,7 @@ export default function RouteTable({
   loggedIn,
   startStation,
   endStation,
-  monete,
+  // monete,
   routeData,
   userRoutes,
   handleRouteSelection,
@@ -85,7 +86,7 @@ export default function RouteTable({
 
         {loggedIn && (
           <>
-            <Monete monete={monete} />
+            <Monete monete={NUMERO_MONETE_INIZIALI} />
             <Row>
               <Col>
                 <h2 className="text-center mt-5">Metro</h2>

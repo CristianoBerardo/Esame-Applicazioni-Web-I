@@ -257,7 +257,7 @@ function App() {
               loggedIn={loggedIn}
               startStation={startStation}
               endStation={endStation}
-              monete={score}
+              // monete={score}
               routeData={routeData}
               userRoutes={userRoutes}
               handleRouteSelection={handleRouteSelection}
