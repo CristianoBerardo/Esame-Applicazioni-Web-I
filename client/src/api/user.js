@@ -73,4 +73,17 @@ const setScore = async ({ score }) => {
   return response.json();
 };
 
-export { getRanking, getUserInfo, logIn, logOut, setScore };
+const getScore = async () => {
+  const response = await fetch(`${API_BASE_URL}/v1/users/score`, {
+    credentials: "include",
+    cache: "no-store", 
+  });
+  const score = await response.json();
+  if (response.ok) {
+    return score;
+  } else {
+    throw score.error;
+  }
+};
+
+export { getRanking, getUserInfo, logIn, logOut, setScore, getScore };

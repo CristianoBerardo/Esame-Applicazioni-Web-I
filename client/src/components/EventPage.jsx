@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button, Col, Container, Row, Table } from "react-bootstrap";
+import { Link } from "react-router";
 import { setScore } from "../api/user";
 import { NUMERO_MONETE_INIZIALI } from "../config/start_game";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 import Monete from "./Monete";
-import { Link } from "react-router";
 
 export default function EventPage({
-  previousUserScore,
   loggedIn,
   userRoutes,
   isUserRoutesValid,
@@ -16,7 +15,7 @@ export default function EventPage({
 }) {
   const [visualizeRoute, setVisualizeRoute] = useState([]);
   const [visualizzaEventi, setVisualizzaEventi] = useState([]);
-  const [monete, setMonete] = useState(NUMERO_MONETE_INIZIALI);
+  const [monete, setMonete] = useState(0);
 
   // serve per aggiornare il score dopo che sono comparti tutte le tratte una alla volta
   const [visualizzatTutto, setVisualizzatoTutto] = useState(false);
@@ -26,12 +25,17 @@ export default function EventPage({
       const newScore = monete;
       console.log("New monete:", newScore);
       await setScore({ score: newScore });
+
     } catch (error) {
       console.error("Error saving score:", error);
     }
   };
 
   useEffect(() => {
+    if (!isUserRoutesValid) {
+      return;
+    }
+
     let currentIndex = 0;
     const timerId = setInterval(() => {
       if (currentIndex < userRoutes.length) {
@@ -46,9 +50,12 @@ export default function EventPage({
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [userRoutes]);
+  }, [userRoutes, isUserRoutesValid]);
 
   useEffect(() => {
+    if (!isUserRoutesValid) {
+      return;
+    }
     let currentIndex = 0;
     let currentMonete = NUMERO_MONETE_INIZIALI;
 
@@ -71,11 +78,12 @@ export default function EventPage({
 
         setVisualizzatoTutto(true);
         setNewScore(currentMonete);
+        
       }
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [eventi]);
+  }, [eventi, isUserRoutesValid]);
 
   const handleRestart = () => {
     onRestart();
@@ -83,10 +91,20 @@ export default function EventPage({
 
   return (
     <>
-      {!loggedIn && <MessageIfNoLoggedIn />}
+      {!loggedIn && (
+        <Container className="d-flex flex-column align-items-center">
+          <MessageIfNoLoggedIn />
+        </Container>
+      )}
       {loggedIn && (
         <>
-          <Monete monete={monete} />
+          <Container className="d-flex justify-content-end gap-3 mt-4 pr-4">
+            {isUserRoutesValid ? (
+              <Monete monete={monete} />
+            ) : (
+              <Monete monete={0} />
+            )}
+          </Container>
           <Container>
             {isUserRoutesValid ? (
               <Container>
@@ -134,27 +152,27 @@ export default function EventPage({
                 </Row>
               </Container>
             ) : (
-              <Container>
-                <p>"Percorso non valido. Hai perso tutte le monete!"</p>
+              <Container className="d-flex flex-column align-items-center">
+                <p>Percorso non valido. Hai perso tutte le monete</p>
                 {/* {setMonete(0)} */}
               </Container>
             )}
 
-            {visualizzatTutto && (
+            {(visualizzatTutto || !isUserRoutesValid) && (
               <>
                 <Container className="text-center mt-5">
                   <h3>Il tuo punteggio finale è: {monete} monete</h3>
-                </Container>
 
                 <Button
                   variant="outline-primary"
                   as={Link}
-                  to = "/"
+                  to="/"
                   onClick={handleRestart}
                   className="mt-3 text-center"
-                >
+                  >
                   Gioca ancora
                 </Button>
+                  </Container>
               </>
             )}
           </Container>

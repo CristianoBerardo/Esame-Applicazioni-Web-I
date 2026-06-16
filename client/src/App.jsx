@@ -1,10 +1,11 @@
 import "bootstrap/dist/css/bootstrap.min.css";
 import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router";
+import { getRandomEvent } from "./api/event";
 import { getGame } from "./api/game";
 import { getRoutes } from "./api/route";
 import { getStation } from "./api/station";
-import { logIn } from "./api/user";
+import { getScore, logIn } from "./api/user";
 import "./App.css";
 import EventPage from "./components/EventPage";
 import LoginForm from "./components/LoginForm";
@@ -13,7 +14,7 @@ import NavigationBar from "./components/NavigationBar";
 import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
 import RouteTable from "./components/RouteTable";
-import { getRandomEvent } from "./api/event";
+import UrlNotDefined from "./components/UrlNotDefined";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -28,6 +29,8 @@ function App() {
   const [isUserRoutesValid, setIsUserRoutesValid] = useState(false);
 
   const [eventi, setEventi] = useState([]);
+
+  const [timer, setTimer] = useState(false);
 
   const navigate = useNavigate();
 
@@ -46,6 +49,10 @@ function App() {
     setLoggedIn(false);
     setUser({ nickname: "", score: 0 });
   };
+
+  const setTimeOver = () => {
+    setTimer(true);
+  }
 
   const handleRouteSelection = (route) => {
     setUserRoutes((prevRoutes) => {
@@ -67,108 +74,80 @@ function App() {
     setUserRoutes([]);
   };
 
-
-// const validateUserRoutes = () => {
-//     // 1. Estraggo e rendo unici gli ID scelti dall'utente
-//     const selectedRouteIds = userRoutes.map((route) => route.rId);
-//     const uniqueSelectedRouteIds = [...new Set(selectedRouteIds)];
-
-//     const isValid = percorsiPossibili.some((percorso) => {
-//       // Normalizzo anche il percorso possibile (opzionale, ma consigliato
-//       // se c'è il rischio che "percorsiPossibili" contenga duplicati al suo interno)
-//       const uniquePercorso = [...new Set(percorso)];
-
-//       // 2. PRIMO CONTROLLO: Hanno la stessa lunghezza?
-//       // Se il numero di tratte è diverso, scartiamo subito questo percorso
-//       if (uniqueSelectedRouteIds.length !== uniquePercorso.length) {
-//         return false;
-//       }
-
-//       // 3. SECONDO CONTROLLO: Gli elementi combaciano?
-//       // Poiché sappiamo già che hanno la stessa lunghezza, ci basta
-//       // verificare che tutti gli elementi dell'utente siano nel percorso.
-//       return uniqueSelectedRouteIds.every((userRouteId) =>
-//         uniquePercorso.includes(userRouteId)
-//       );
-//     });
-
-//     setIsUserRoutesValid(isValid);
-  //   };
-
-  //! VERSIONE ESTESA CON LOG PER DEBUG ----------------- CANCELLARE PRIMA DI CONSEGNARE
   const validateUserRoutes = () => {
-    console.log("--- INIZIO VALIDAZIONE TRATTE ---");
-    console.log("Dato in ingresso: userRoutes =", userRoutes);
+    // console.log("--- INIZIO VALIDAZIONE TRATTE ---");
+    // console.log("Dato in ingresso: userRoutes =", userRoutes);
 
     // 1. Estraggo e rendo unici gli ID scelti dall'utente
-    const selectedStationsIds = userRoutes.flatMap((route) => [route.s1.sId, route.s2.sId]);
-    console.log("Step 1a: ID estratti =", selectedStationsIds);
+    const selectedStationsIds = userRoutes.flatMap((route) => [
+      route.s1.sId,
+      route.s2.sId,
+    ]);
+    // console.log("Step 1a: ID estratti =", selectedStationsIds);
 
     const uniqueSelectedRouteIds = [...new Set(selectedStationsIds)];
-    console.log("Step 1b: ID univoci utente =", uniqueSelectedRouteIds);
-    console.log(`Lunghezza array utente: ${uniqueSelectedRouteIds.length}`);
-    console.log("---------------------------------");
+    // console.log("Step 1b: ID univoci utente =", uniqueSelectedRouteIds);
+    // console.log(`Lunghezza array utente: ${uniqueSelectedRouteIds.length}`);
+    // console.log("---------------------------------");
 
     const isValid = percorsiPossibili.some((percorso, index) => {
-      console.log(`\nAnalizzando percorsiPossibili[${index}]:`, percorso);
+      // console.log(`\nAnalizzando percorsiPossibili[${index}]:`, percorso);
 
       // Normalizzo il percorso
       const uniquePercorso = [...new Set(percorso)];
-      console.log(
-        `-> Percorso normalizzato (senza duplicati):`,
-        uniquePercorso,
-      );
+      // console.log(
+        // `-> Percorso normalizzato (senza duplicati):`,
+        // uniquePercorso,
+      // );
 
       // 2. PRIMO CONTROLLO: Hanno la stessa lunghezza?
       if (uniqueSelectedRouteIds.length !== uniquePercorso.length) {
-        console.log(
-          `-> ❌ SCARTATO: Lunghezze diverse (Utente: ${uniqueSelectedRouteIds.length}, Percorso: ${uniquePercorso.length})`,
-        );
+        // console.log(
+          // `-> ❌ SCARTATO: Lunghezze diverse (Utente: ${uniqueSelectedRouteIds.length}, Percorso: ${uniquePercorso.length})`,
+        // );
         return false;
       }
 
-      console.log(
-        "-> ⚠️ Lunghezze uguali! Avvio il controllo degli elementi...",
-      );
+      // console.log(
+        // "-> ⚠️ Lunghezze uguali! Avvio il controllo degli elementi...",
+      // );
 
       // 3. SECONDO CONTROLLO: Gli elementi combaciano?
       const elementiCombaciano = uniqueSelectedRouteIds.every((userRouteId) => {
         const trovato = uniquePercorso.includes(userRouteId);
-        console.log(
-          `   - Cerco ID [${userRouteId}] nel percorso: ${trovato ? "TROVATO ✅" : "NON TROVATO ❌"}`,
-        );
+        // console.log(
+          // `   - Cerco ID [${userRouteId}] nel percorso: ${trovato ? "TROVATO ✅" : "NON TROVATO ❌"}`,
+        // );
         return trovato;
       });
 
       if (elementiCombaciano) {
-        console.log(`-> 🎉 MATCH TROVATO! Questo è il percorso esatto.`);
+        // console.log(`-> 🎉 MATCH TROVATO! Questo è il percorso esatto.`);
       } else {
-        console.log(
-          `-> ❌ SCARTATO: Gli elementi non corrispondono esattamente.`,
-        );
+        // console.log(
+          // `-> ❌ SCARTATO: Gli elementi non corrispondono esattamente.`,
+        // );
       }
 
       return elementiCombaciano;
     });
 
-    console.log("\n--- RISULTATO FINALE ---");
-    console.log("Esiste un percorso valido? isValid =", isValid);
-    console.log("---------------------------------");
+    // console.log("\n--- RISULTATO FINALE ---");
+    // console.log("Esiste un percorso valido? isValid =", isValid);
+    // console.log("---------------------------------");
 
     setIsUserRoutesValid(isValid);
   };
 
-  // ! FINE VERSIONE ESTESA ----------------- CANCELLARE PRIMA DI CONSEGNARE
-
-  const fetchEvents = async (eventsNumber) => { 
-    try { 
+  const fetchEvents = async (eventsNumber) => {
+    try {
       const events = await getRandomEvent(eventsNumber);
       console.log("Events fetched:", events);
       setEventi(events);
     } catch (error) {
       console.log("Error fetching events data:", error);
     }
-  }
+  };
 
   const fetchGameData = async () => {
     try {
@@ -232,11 +211,27 @@ function App() {
     }
   }, [loggedIn]);
 
-  const handleRestart = async () => {
-    setUserRoutes([]);
-    setIsUserRoutesValid(false);
-    await fetchGameData();
+const handleRestart = async () => {
+  setUserRoutes([]);
+  setIsUserRoutesValid(false);
+  setEventi([]);
+  setTimer(false);
+
+  await fetchGameData();
+
+  try {
+    const updatedUser = await getScore();
+    setUser({
+      nickname: updatedUser.nickname,
+      score: updatedUser.score,
+    });
+
+    console.log("Score aggiornato dopo il restart:", updatedUser.score);
+  } catch (error) {
+    console.error("Errore nel recupero dello score aggiornato dal DB:", error);
   }
+};
+  
 
   return (
     <Routes>
@@ -271,6 +266,9 @@ function App() {
               removeAllUserRoutes={removeAllUserRoutes}
               validateUserRoutes={validateUserRoutes}
               fetchEvents={fetchEvents}
+              timeOver={timer}
+              setTimeOver={setTimeOver}
+              handleRestart={handleRestart}
               //! PER DEBUG
               percorsiPossibili={percorsiPossibili}
             />
@@ -296,6 +294,8 @@ function App() {
           path="/login"
           element={<LoginForm handleLogin={handleLogin} />}
         />
+
+        <Route path="*" element={<UrlNotDefined />} />
       </Route>
     </Routes>
   );
