@@ -53,4 +53,24 @@ const getRanking = async () => {
   }
 };
 
-export { getRanking, getUserInfo, logIn, logOut };
+const setScore = async ({ score }) => {
+  const previousUserScore = await getUserInfo().then((user) => user.score);
+  const newScore = score + previousUserScore;
+  console.log("Setting new score:", newScore);
+  const response = await fetch(`${API_BASE_URL}/v1/users/score`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ score: newScore }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to set score");
+  }
+  console.log("Score updated successfully");
+  return response.json();
+};
+
+export { getRanking, getUserInfo, logIn, logOut, setScore };

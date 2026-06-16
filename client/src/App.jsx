@@ -232,6 +232,12 @@ function App() {
     }
   }, [loggedIn]);
 
+  const handleRestart = async () => {
+    setUserRoutes([]);
+    setIsUserRoutesValid(false);
+    await fetchGameData();
+  }
+
   return (
     <Routes>
       <Route
@@ -274,11 +280,13 @@ function App() {
           path="/events"
           element={
             <EventPage
+              previousUserScore={score}
               loggedIn={loggedIn}
               userRoutes={userRoutes}
               eventi={eventi}
               // percorsiPossibili={percorsiPossibili}
               isUserRoutesValid={isUserRoutesValid}
+              onRestart={handleRestart}
             />
           }
         />
