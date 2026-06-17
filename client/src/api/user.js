@@ -54,12 +54,13 @@ const getRanking = async () => {
 };
 
 const setScore = async ({ score }) => {
-  const previousUserScore = await getUserInfo().then((user) => user.score);
-  const newScore = score + previousUserScore;
+  const previousUserScore = await getScore();
+  const newScore = score + previousUserScore.score;
   console.log("Setting new score:", newScore);
   const response = await fetch(`${API_BASE_URL}/v1/users/score`, {
     method: "PATCH",
     credentials: "include",
+    cache: "no-store",
     headers: {
       "Content-Type": "application/json",
     },
