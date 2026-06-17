@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, Col, Container, Form, Row } from "react-bootstrap";
+import { PATHS } from "../config/path";
 
 export default function LoginForm({ handleLogin }) {
   const [username, setUsername] = useState("");
@@ -54,7 +55,7 @@ export default function LoginForm({ handleLogin }) {
                 type="button"
                 className="mx-2 my-2"
                 variant="outline-danger"
-                href="/"
+                href={PATHS.home}
               >
                 Cancel
               </Button>

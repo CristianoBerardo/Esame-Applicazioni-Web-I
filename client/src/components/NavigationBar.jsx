@@ -1,14 +1,14 @@
 import { Container, Navbar } from "react-bootstrap";
-import { FaUserCircle } from "react-icons/fa";
 import { Link, Outlet } from "react-router";
 import logo from "../assets/logo.png";
+import { PATHS } from "../config/path";
 
 export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
   return (
     <>
       <Navbar bg="light" expand="lg">
         <Container fluid>
-          <Navbar.Brand as={Link} to="/">
+          <Navbar.Brand as={Link} to={PATHS.home}>
             <img
               alt=""
               src={logo}
@@ -21,31 +21,29 @@ export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
 
           <Navbar.Collapse id="basic-navbar-nav">
             <Navbar.Text>
-              {loggedIn && <Link to="/classifica">Classifica</Link>}
-              <Link to="/regole">Regole</Link>
+              {loggedIn && <Link to={PATHS.classifica}>Classifica</Link>}{" "}
+              <Link to={PATHS.regole}>Regole</Link>
             </Navbar.Text>
           </Navbar.Collapse>
 
           <Navbar.Collapse className="justify-content-end">
             {loggedIn && (
               <>
-                <Navbar.Text>{nickname}</Navbar.Text>
-
-                <Link variant="link" to="/" onClick={handleLogout}>
-                  Logout
-                </Link>
+                <Navbar.Text>
+                  {nickname}{" "}
+                  <Link variant="link" to={PATHS.home} onClick={handleLogout}>
+                    Sign Out
+                  </Link>
+                </Navbar.Text>
               </>
             )}
             {!loggedIn && (
               <Navbar.Text>
-                <Link variant="link" to="/login">
-                  Login
+                <Link variant="link" to={PATHS.login}>
+                  Sign In
                 </Link>
               </Navbar.Text>
             )}
-            <Navbar.Brand>
-              <FaUserCircle />
-            </Navbar.Brand>
           </Navbar.Collapse>
         </Container>
       </Navbar>

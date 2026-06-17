@@ -1,6 +1,7 @@
 import { Button, Col, Container, Row } from "react-bootstrap";
 import { Link } from "react-router";
 import mappa_vienna from "../assets/mappa_vienna.png";
+import { PATHS } from "../config/path";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 
 export default function MetroMap({ loggedIn }) {
@@ -14,12 +15,12 @@ export default function MetroMap({ loggedIn }) {
               <Container
                 fluid
                 className="d-flex flex-column align-items-center p-0"
-                
               >
                 <img
                   src={mappa_vienna}
                   alt="Mappa vienna"
                   className="img-fluid mt-3"
+                  style={{ width: "80%", height: "auto" }}
                 />
               </Container>
             </Row>
@@ -27,7 +28,7 @@ export default function MetroMap({ loggedIn }) {
               <Container fluid className="d-flex justify-content-center p-0">
                 <Button
                   as={Link}
-                  to="/percorso"
+                  to={PATHS.percorso}
                   variant="outline-primary"
                   className="mt-3"
                 >

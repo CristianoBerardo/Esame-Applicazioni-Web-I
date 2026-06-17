@@ -15,6 +15,7 @@ import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
 import RouteTable from "./components/RouteTable";
 import UrlNotDefined from "./components/UrlNotDefined";
+import { PATHS } from "./config/path";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -39,7 +40,7 @@ function App() {
       const user = await logIn(credentials);
       setLoggedIn(true);
       setUser({ nickname: user.nickname, score: user.score });
-      navigate("/");
+      navigate(PATHS.home);
     } catch (err) {
       console.error("Login failed:", err);
     }
@@ -52,7 +53,7 @@ function App() {
 
   const setTimeOver = () => {
     setTimer(true);
-  }
+  };
 
   const handleRouteSelection = (route) => {
     setUserRoutes((prevRoutes) => {
@@ -96,27 +97,27 @@ function App() {
       // Normalizzo il percorso
       const uniquePercorso = [...new Set(percorso)];
       // console.log(
-        // `-> Percorso normalizzato (senza duplicati):`,
-        // uniquePercorso,
+      // `-> Percorso normalizzato (senza duplicati):`,
+      // uniquePercorso,
       // );
 
       // 2. PRIMO CONTROLLO: Hanno la stessa lunghezza?
       if (uniqueSelectedRouteIds.length !== uniquePercorso.length) {
         // console.log(
-          // `-> ❌ SCARTATO: Lunghezze diverse (Utente: ${uniqueSelectedRouteIds.length}, Percorso: ${uniquePercorso.length})`,
+        // `-> ❌ SCARTATO: Lunghezze diverse (Utente: ${uniqueSelectedRouteIds.length}, Percorso: ${uniquePercorso.length})`,
         // );
         return false;
       }
 
       // console.log(
-        // "-> ⚠️ Lunghezze uguali! Avvio il controllo degli elementi...",
+      // "-> ⚠️ Lunghezze uguali! Avvio il controllo degli elementi...",
       // );
 
       // 3. SECONDO CONTROLLO: Gli elementi combaciano?
       const elementiCombaciano = uniqueSelectedRouteIds.every((userRouteId) => {
         const trovato = uniquePercorso.includes(userRouteId);
         // console.log(
-          // `   - Cerco ID [${userRouteId}] nel percorso: ${trovato ? "TROVATO ✅" : "NON TROVATO ❌"}`,
+        // `   - Cerco ID [${userRouteId}] nel percorso: ${trovato ? "TROVATO ✅" : "NON TROVATO ❌"}`,
         // );
         return trovato;
       });
@@ -125,7 +126,7 @@ function App() {
         // console.log(`-> 🎉 MATCH TROVATO! Questo è il percorso esatto.`);
       } else {
         // console.log(
-          // `-> ❌ SCARTATO: Gli elementi non corrispondono esattamente.`,
+        // `-> ❌ SCARTATO: Gli elementi non corrispondono esattamente.`,
         // );
       }
 
@@ -211,27 +212,29 @@ function App() {
     }
   }, [loggedIn]);
 
-const handleRestart = async () => {
-  setUserRoutes([]);
-  setIsUserRoutesValid(false);
-  setEventi([]);
-  setTimer(false);
+  const handleRestart = async () => {
+    setUserRoutes([]);
+    setIsUserRoutesValid(false);
+    setEventi([]);
+    setTimer(false);
 
-  await fetchGameData();
+    await fetchGameData();
 
-  try {
-    const updatedUser = await getScore();
-    setUser({
-      nickname: updatedUser.nickname,
-      score: updatedUser.score,
-    });
+    try {
+      const updatedUser = await getScore();
+      setUser({
+        nickname: updatedUser.nickname,
+        score: updatedUser.score,
+      });
 
-    console.log("Score aggiornato dopo il restart:", updatedUser.score);
-  } catch (error) {
-    console.error("Errore nel recupero dello score aggiornato dal DB:", error);
-  }
-};
-  
+      console.log("Score aggiornato dopo il restart:", updatedUser.score);
+    } catch (error) {
+      console.error(
+        "Errore nel recupero dello score aggiornato dal DB:",
+        error,
+      );
+    }
+  };
 
   return (
     <Routes>
@@ -245,14 +248,13 @@ const handleRestart = async () => {
         }
       >
         <Route
-          path="/"
+          path={PATHS.home}
           element={
-            // <EventPage loggedIn={loggedIn} />
             <MetroMap loggedIn={loggedIn} />
           }
         />
         <Route
-          path="/percorso"
+          path={PATHS.percorso}
           element={
             <RouteTable
               loggedIn={loggedIn}
@@ -275,7 +277,7 @@ const handleRestart = async () => {
           }
         />
         <Route
-          path="/events"
+          path={PATHS.eventi}
           element={
             <EventPage
               previousUserScore={score}
@@ -288,10 +290,10 @@ const handleRestart = async () => {
             />
           }
         />
-        <Route path="/classifica" element={<Ranking loggedIn={loggedIn} />} />
-        <Route path="/regole" element={<Regole />} />
+        <Route path={PATHS.classifica} element={<Ranking loggedIn={loggedIn} />} />
+        <Route path={PATHS.regole} element={<Regole />} />
         <Route
-          path="/login"
+          path={PATHS.login}
           element={<LoginForm handleLogin={handleLogin} />}
         />
 

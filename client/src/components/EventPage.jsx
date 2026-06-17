@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Button, Col, Container, Row, Table } from "react-bootstrap";
 import { Link } from "react-router";
 import { setScore } from "../api/user";
-import { NUMERO_MONETE_INIZIALI } from "../config/start_game";
+import { PATHS } from "../config/path";
+import { COUNTDOWN_SPEED, NUMERO_MONETE_INIZIALI } from "../config/start_game";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 import Monete from "./Monete";
 
@@ -25,7 +26,6 @@ export default function EventPage({
       const newScore = monete;
       console.log("New monete:", newScore);
       await setScore({ score: newScore });
-
     } catch (error) {
       console.error("Error saving score:", error);
     }
@@ -47,7 +47,7 @@ export default function EventPage({
       } else {
         clearInterval(timerId);
       }
-    }, 1000);
+    }, COUNTDOWN_SPEED);
 
     return () => clearInterval(timerId);
   }, [userRoutes, isUserRoutesValid]);
@@ -78,9 +78,8 @@ export default function EventPage({
 
         setVisualizzatoTutto(true);
         setNewScore(currentMonete);
-        
       }
-    }, 1000);
+    }, COUNTDOWN_SPEED);
 
     return () => clearInterval(timerId);
   }, [eventi, isUserRoutesValid]);
@@ -163,16 +162,16 @@ export default function EventPage({
                 <Container className="text-center mt-5">
                   <h3>Il tuo punteggio finale è: {monete} monete</h3>
 
-                <Button
-                  variant="outline-primary"
-                  as={Link}
-                  to="/"
-                  onClick={handleRestart}
-                  className="mt-3 text-center"
+                  <Button
+                    variant="outline-primary"
+                    as={Link}
+                    to={PATHS.home}
+                    onClick={handleRestart}
+                    className="mt-3 text-center"
                   >
-                  Gioca ancora
-                </Button>
-                  </Container>
+                    Gioca ancora
+                  </Button>
+                </Container>
               </>
             )}
           </Container>

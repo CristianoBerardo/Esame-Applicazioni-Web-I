@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Container, Table } from "react-bootstrap";
 import { getRanking } from "../api/user";
+import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 
 export default function Ranking({ loggedIn }) {
   const [rankingData, setRankingData] = useState([]);
@@ -24,31 +25,31 @@ export default function Ranking({ loggedIn }) {
   return (
     <>
       <Container fluid>
-        <h1 className="text-center mt-5">Classifica</h1>
         {!loggedIn && (
-          <p className="text-center">
-            Effettua il login per vedere la classifica :)
-          </p>
+          <MessageIfNoLoggedIn messaggio="Effettua il Sign In per vedere la classifica :)" />
         )}
         {loggedIn && (
-          <Table striped bordered hover className="mt-4">
-            <thead>
-              <tr>
-                <th>Posizione</th>
-                <th>Nickname</th>
-                <th>Punteggio</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rankingData.map((player, index) => (
-                <tr key={index}>
-                  <td>{index + 1}</td>
-                  <td>{player.nickname}</td>
-                  <td>{player.score}</td>
+          <>
+            <h1 className="text-center mt-5">Classifica</h1>
+            <Table striped bordered hover className="mt-4">
+              <thead>
+                <tr>
+                  <th>Posizione</th>
+                  <th>Nickname</th>
+                  <th>Punteggio</th>
                 </tr>
-              ))}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {rankingData.map((player, index) => (
+                  <tr key={index}>
+                    <td>{index + 1}</td>
+                    <td>{player.nickname}</td>
+                    <td>{player.score}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </>
         )}
       </Container>
     </>

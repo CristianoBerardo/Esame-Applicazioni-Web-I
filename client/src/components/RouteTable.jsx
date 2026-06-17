@@ -4,12 +4,14 @@ import { FaArrowsLeftRight, FaMinus } from "react-icons/fa6";
 import { IoMdAdd } from "react-icons/io";
 import { useNavigate } from "react-router";
 import mappa_vuota from "../assets/mappa_vuota.png";
+import { PATHS } from "../config/path";
 import { NUMERO_MONETE_INIZIALI } from "../config/start_game";
 import Monete from "./Monete";
 
 // import { getRoutes } from "../api/route";
 import { Link } from "react-router";
 
+import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 import Timer from "./Timer";
 
 export default function RouteTable({
@@ -35,7 +37,7 @@ export default function RouteTable({
     validateUserRoutes();
     fetchEvents(userRoutes.length);
     setTimeOver();
-    navigate("/events");
+    navigate(PATHS.eventi);
   };
 
   //! NOTA LE STAZIONI SONO BIDIREZIONALI E POSSONO ESSERE SELEZIONATE SOLO UNA VOLTA
@@ -49,7 +51,12 @@ export default function RouteTable({
             </p>
           </Container>
           <Container className="d-flex justify-content-center">
-            <Button as={Link} to="/" variant="outline-primary" onClick={  handleRestart}>
+            <Button
+              as={Link}
+              to={PATHS.home}
+              variant="outline-primary"
+              onClick={handleRestart}
+            >
               Ricomincia
             </Button>
           </Container>
@@ -69,11 +76,7 @@ export default function RouteTable({
             ))}
           </p>
           <Container fluid className="d-flex flex-column align-items-center">
-            {!loggedIn && (
-              <p className="text-center">
-                Effettua il login per iniziare a giocare! :)
-              </p>
-            )}
+            {!loggedIn && <MessageIfNoLoggedIn />}
 
             {loggedIn && (
               <>
@@ -211,7 +214,7 @@ export default function RouteTable({
                       <Container className="d-flex justify-content-center mt-4">
                         <Button
                           as={Link}
-                          to="/events"
+                          to={PATHS.eventi}
                           type="submit"
                           variant="outline-primary"
                           className="mt-3 me-3"

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { IoTimerOutline } from "react-icons/io5";
-import { TEMPO_GIOCO } from "../config/start_game";
+import { COUNTDOWN_SPEED, TEMPO_GIOCO } from "../config/start_game";
 
 export default function Timer({ handleTimerOver }) {
   const [timer, setTimer] = useState([TEMPO_GIOCO]);
@@ -16,7 +16,7 @@ export default function Timer({ handleTimerOver }) {
           return 0;
         }
       });
-    }, 1000);
+    }, COUNTDOWN_SPEED);
 
     return () => clearInterval(countdown);
   }, [timer, handleTimerOver]);
