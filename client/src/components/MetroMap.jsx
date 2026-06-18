@@ -20,7 +20,7 @@ export default function MetroMap({ loggedIn }) {
                   src={mappa_vienna}
                   alt="Mappa vienna"
                   className="img-fluid mt-3"
-                  style={{ width: "80%", height: "auto" }}
+                  style={{ width: "60%", height: "auto" }}
                 />
               </Container>
             </Row>

@@ -56,7 +56,6 @@ const getRanking = async () => {
 const setScore = async ({ score }) => {
   const previousUserScore = await getScore();
   const newScore = score + previousUserScore.score;
-  console.log("Setting new score:", newScore);
   const response = await fetch(`${API_BASE_URL}/v1/users/score`, {
     method: "PATCH",
     credentials: "include",
@@ -70,7 +69,6 @@ const setScore = async ({ score }) => {
   if (!response.ok) {
     throw new Error("Failed to set score");
   }
-  console.log("Score updated successfully");
   return response.json();
 };
 

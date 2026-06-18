@@ -10,7 +10,6 @@ export default function Ranking({ loggedIn }) {
     const fetchRankingData = async () => {
       try {
         const data = await getRanking();
-        console.log("Fetched ranking data:", data);
         setRankingData(data);
       } catch (error) {
         console.error("Error fetching ranking data:", error);

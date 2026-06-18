@@ -24,7 +24,6 @@ export default function EventPage({
   const setNewScore = async (monete) => {
     try {
       const newScore = monete;
-      console.log("New monete:", newScore);
       await setScore({ score: newScore });
     } catch (error) {
       console.error("Error saving score:", error);
@@ -90,19 +89,11 @@ export default function EventPage({
 
   return (
     <>
-      {!loggedIn && (
-        <Container className="d-flex flex-column align-items-center">
-          <MessageIfNoLoggedIn />
-        </Container>
-      )}
+      {!loggedIn && <MessageIfNoLoggedIn />}
       {loggedIn && (
         <>
           <Container className="d-flex justify-content-end gap-3 mt-4 pr-4">
-            {isUserRoutesValid ? (
-              <Monete monete={monete} />
-            ) : (
-              <Monete monete={0} />
-            )}
+            {isUserRoutesValid && <Monete monete={monete} />}
           </Container>
           <Container>
             {isUserRoutesValid ? (
@@ -117,8 +108,8 @@ export default function EventPage({
                         </tr>
                       </thead>
                       <tbody>
-                        {visualizeRoute.map((route) => (
-                          <tr>
+                        {visualizeRoute.map((route, index) => (
+                          <tr key={index}>
                             <td>
                               {route.s1.name} - {route.s1.sId}
                             </td>
@@ -139,8 +130,8 @@ export default function EventPage({
                         </tr>
                       </thead>
                       <tbody>
-                        {visualizzaEventi.map((event) => (
-                          <tr>
+                        {visualizzaEventi.map((event, index) => (
+                          <tr key={index}>
                             <td>{event.description}</td>
                             <td>{event.effect}</td>
                           </tr>
@@ -152,8 +143,7 @@ export default function EventPage({
               </Container>
             ) : (
               <Container className="d-flex flex-column align-items-center">
-                <p>Percorso non valido. Hai perso tutte le monete</p>
-                {/* {setMonete(0)} */}
+                <h1>Percorso non valido</h1>
               </Container>
             )}
 

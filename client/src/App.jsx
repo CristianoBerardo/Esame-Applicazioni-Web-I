@@ -143,7 +143,6 @@ function App() {
   const fetchEvents = async (eventsNumber) => {
     try {
       const events = await getRandomEvent(eventsNumber);
-      console.log("Events fetched:", events);
       setEventi(events);
     } catch (error) {
       console.log("Error fetching events data:", error);
@@ -155,8 +154,6 @@ function App() {
       const gameData = await getGame();
       const stazioneInizio = gameData.stazioneInizioId;
       const stazioneFine = gameData.stazioneFineId;
-
-      console.log("Game data fetched:", gameData);
 
       const stazioneInizioName = await getStation(stazioneInizio);
       const stazioneFineName = await getStation(stazioneFine);
@@ -190,16 +187,8 @@ function App() {
               s1: { name: route.s1.name, sId: route.s1.sId },
               s2: { name: route.s2.name, sId: route.s2.sId },
             },
-            // * Le specifiche dicono che sono bidirezionali
-            // {
-            //   rId: `${route.rId}_B`,
-            //   s1: { name: route.s2.name, sId: route.s2.sId },
-            //   s2: { name: route.s1.name, sId: route.s1.sId },
-            // },
           ];
         });
-
-        console.log("Fetched route data:", expandedData);
 
         setRouteData(expandedData);
       } catch (error) {
@@ -226,8 +215,6 @@ function App() {
         nickname: updatedUser.nickname,
         score: updatedUser.score,
       });
-
-      console.log("Score aggiornato dopo il restart:", updatedUser.score);
     } catch (error) {
       console.error(
         "Errore nel recupero dello score aggiornato dal DB:",
@@ -249,9 +236,7 @@ function App() {
       >
         <Route
           path={PATHS.home}
-          element={
-            <MetroMap loggedIn={loggedIn} />
-          }
+          element={<MetroMap loggedIn={loggedIn} onRestart={handleRestart} />}
         />
         <Route
           path={PATHS.percorso}
@@ -277,21 +262,11 @@ function App() {
           }
         />
         <Route
-          path={PATHS.eventi}
-          element={
-            <EventPage
-              previousUserScore={score}
-              loggedIn={loggedIn}
-              userRoutes={userRoutes}
-              eventi={eventi}
-              // percorsiPossibili={percorsiPossibili}
-              isUserRoutesValid={isUserRoutesValid}
-              onRestart={handleRestart}
-            />
-          }
+          path={PATHS.classifica}
+          element={<Ranking loggedIn={loggedIn} />}
         />
-        <Route path={PATHS.classifica} element={<Ranking loggedIn={loggedIn} />} />
         <Route path={PATHS.regole} element={<Regole />} />
+
         <Route
           path={PATHS.login}
           element={<LoginForm handleLogin={handleLogin} />}
@@ -299,6 +274,19 @@ function App() {
 
         <Route path="*" element={<UrlNotDefined />} />
       </Route>
+      <Route
+        path={PATHS.eventi}
+        element={
+          <EventPage
+            previousUserScore={score}
+            loggedIn={loggedIn}
+            userRoutes={userRoutes}
+            eventi={eventi}
+            isUserRoutesValid={isUserRoutesValid}
+            onRestart={handleRestart}
+          />
+        }
+      />
     </Routes>
   );
 }
