@@ -149,9 +149,9 @@
 
 ![Screenshot](./img/0.png)
 ![Screenshot](./img/1.png)
-![Screenshot](./img/2.png)
-![Screenshot](./img/3.png)
-![Screenshot](./img/4-con_debug_attivo.png)
+![Screenshot](./img/2-V2.png)
+![Screenshot](./img/3-V2.png)
+![Screenshot](./img/4-V2-con_debug_attivo.png)
 
 > Questa immagine mostra la debug mode attiva, infatti vengono visualizzati gli ID delle stazioni in alto a destra e affianco ad ogni tratta.
 
