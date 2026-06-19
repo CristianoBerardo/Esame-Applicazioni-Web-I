@@ -1,6 +1,6 @@
 import { Col, Container, Row } from "react-bootstrap";
 import { useNavigate } from "react-router";
-import mappa_vuota from "../assets/mappa_vuota.png";
+import mappa_vuota from "../assets/mappa_vienna_semplificata_vuota.png";
 import { DEBUG_MODE } from "../config/debug_mode";
 import { PATHS } from "../config/path";
 import { NUMERO_MONETE_INIZIALI } from "../config/start_game";

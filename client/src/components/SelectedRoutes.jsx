@@ -12,7 +12,7 @@ export default function SelectedRoutes({
 }) {
   return (
     <>
-      <h2 className="text-center mt-5 mb-5">Rotte selezionate:</h2>
+      <h2 className="text-center mt-5 mb-5">Rotte selezionate</h2>
       <Row>
         <div style={{ maxHeight: "450px", overflowY: "auto" }}>
           <Container className="d-flex flex-column align-items-center">

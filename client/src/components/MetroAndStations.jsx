@@ -7,7 +7,7 @@ export default function MetroAndStations({
 }) {
   return (
     <Col>
-      <h2 className="text-center mt-5">Metro</h2>
+      <h2 className="text-center mt-5">Mappa</h2>
 
       <img src={mappa_vuota} alt="Mappa vuota" className="img-fluid mt-3" />
       <Row>

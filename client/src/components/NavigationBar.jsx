@@ -16,7 +16,7 @@ export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
               height="30"
               className="d-inline-block align-top"
             />{" "}
-            <Navbar.Text>Corsa Critica</Navbar.Text>
+            <Navbar.Text>Corsa Critica: Vienna</Navbar.Text>
           </Navbar.Brand>
 
           <Navbar.Collapse id="basic-navbar-nav">
