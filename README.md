@@ -170,14 +170,20 @@
 
 ## Use of AI Tools
 
-- Gemini Pro:
-  1. Generare lo script da eseguire con SQLiteStudio per creare il database e popolarlo con i dati della metropolitana di Vienna. Ho verificato con la mappa davanti che avesse inseito correttamente le stazioni, linee e collegamenti richiesti.
+- Gemini 3.1 Pro:
+  1. Generare lo script da eseguire con SQLiteStudio per creare il database e popolarlo con i dati della metropolitana di Vienna. Ho verificato con la mappa davanti che avesse inseito correttamente le stazioni, linee e collegamenti da me richiesti.
   2. Confronto per verificare la correttezza di alcune REST API che avevo scritto ma sapevo che non rispettavano le caratteristiche REST.
      Ad esempio:
      - `GET /api/v1/events/random-event` è stata corretta in `GET /api/v1/events/random?limit=X`
      - `GET /api/v1/lines-stations` è stata corretta in `GET /api/v1/lines?include=stations`
   3. Debug di funzioni + generazione di log per vedere il comportamento in particolare di `validateUserRoutes`
-  4. Debug per capire errori del tipo `<p>` all'interno di un altro `<p>`
+  4. Debug per capire errori lato console browser del tipo `<p>` all'interno di un altro `<p>`
+  5. Aiuto nella scrittura `gameService.js` per la generazione del grafo.
 
-- Claude:
+- Gemini 3.1 Flash-Lite
+  1. Aiuto nel capire le Beast Practices per il nome corretto delle cartelle
+  2. Aiuto nel trovare className di React-Bootstrap
+
+- Claude Sonnet 4.6 Max:
   1. Generazione delle regole di gioco in formato HTML
+  2. Trovare errori nel README.md
