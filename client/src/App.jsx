@@ -76,8 +76,6 @@ function App() {
   };
 
   const validateUserRoutes = () => {
-    // console.log("--- INIZIO VALIDAZIONE TRATTE ---");
-    // console.log("Dato in ingresso: userRoutes =", userRoutes);
 
     // 1. Estraggo e rendo unici gli ID scelti dall'utente
     const selectedStationsIds = userRoutes.flatMap((route) => [
@@ -87,55 +85,28 @@ function App() {
     // console.log("Step 1a: ID estratti =", selectedStationsIds);
 
     const uniqueSelectedRouteIds = [...new Set(selectedStationsIds)];
-    // console.log("Step 1b: ID univoci utente =", uniqueSelectedRouteIds);
-    // console.log(`Lunghezza array utente: ${uniqueSelectedRouteIds.length}`);
-    // console.log("---------------------------------");
 
     const isValid = percorsiPossibili.some((percorso, index) => {
       // console.log(`\nAnalizzando percorsiPossibili[${index}]:`, percorso);
 
-      // Normalizzo il percorso
+      // Normalizzo il percorso no duplicati
       const uniquePercorso = [...new Set(percorso)];
-      // console.log(
-      // `-> Percorso normalizzato (senza duplicati):`,
-      // uniquePercorso,
-      // );
+
 
       // 2. PRIMO CONTROLLO: Hanno la stessa lunghezza?
       if (uniqueSelectedRouteIds.length !== uniquePercorso.length) {
-        // console.log(
-        // `-> ❌ SCARTATO: Lunghezze diverse (Utente: ${uniqueSelectedRouteIds.length}, Percorso: ${uniquePercorso.length})`,
-        // );
         return false;
       }
 
-      // console.log(
-      // "-> ⚠️ Lunghezze uguali! Avvio il controllo degli elementi...",
-      // );
 
       // 3. SECONDO CONTROLLO: Gli elementi combaciano?
       const elementiCombaciano = uniqueSelectedRouteIds.every((userRouteId) => {
         const trovato = uniquePercorso.includes(userRouteId);
-        // console.log(
-        // `   - Cerco ID [${userRouteId}] nel percorso: ${trovato ? "TROVATO ✅" : "NON TROVATO ❌"}`,
-        // );
         return trovato;
       });
 
-      if (elementiCombaciano) {
-        // console.log(`-> 🎉 MATCH TROVATO! Questo è il percorso esatto.`);
-      } else {
-        // console.log(
-        // `-> ❌ SCARTATO: Gli elementi non corrispondono esattamente.`,
-        // );
-      }
-
       return elementiCombaciano;
     });
-
-    // console.log("\n--- RISULTATO FINALE ---");
-    // console.log("Esiste un percorso valido? isValid =", isValid);
-    // console.log("---------------------------------");
 
     setIsUserRoutesValid(isValid);
   };
