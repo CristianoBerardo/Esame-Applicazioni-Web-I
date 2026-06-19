@@ -3,7 +3,7 @@ import { Container, Table } from "react-bootstrap";
 import { getRanking } from "../api/user";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 
-export default function Ranking({ loggedIn }) {
+export default function Ranking({ loggedIn, nickname }) {
   const [rankingData, setRankingData] = useState([]);
 
   useEffect(() => {
@@ -42,7 +42,11 @@ export default function Ranking({ loggedIn }) {
                 {rankingData.map((player, index) => (
                   <tr key={index}>
                     <td>{index + 1}</td>
-                    <td>{player.nickname}</td>
+                    {player.nickname == nickname ? (
+                      <td>{<strong>{player.nickname}</strong>} (Tu) </td>
+                    ) : (
+                      <td>{player.nickname}</td>
+                    )}
                     <td>{player.score}</td>
                   </tr>
                 ))}

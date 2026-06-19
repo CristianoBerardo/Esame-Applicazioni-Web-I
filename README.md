@@ -20,12 +20,12 @@
 
 - POST `/api/v1/sessions`
   - Request body: `{ "username": "string", "password": "string" }`
-  - Response `201`: user object `{ uId, username, ... }`
+  - Response `201`: user object `{ uId, username, score }`
   - Response `401`: `{ "error": "Unauthorized" }`
 
 - GET `/api/v1/sessions`
   - No parameters
-  - Response `200`: user object `{ uId, username, ... }`
+  - Response `200`: user object `{ uId, username, score }`
   - Response `401`: `{ "error": "Not authenticated" }`
 
 - DELETE `/api/v1/sessions`
@@ -38,12 +38,12 @@
 
 - GET `/api/v1/events`
   - No parameters
-  - Response `200`: array of event objects `[{ eId, name, ... }]`
+  - Response `200`: array di oggetti del tipo `[{ eId, description, effect }]`
   - Response `500`: `{ "error": "string" }`
 
-- GET `/api/v1/events/random`
-  - Query parameters: `limit` (numeric, required) — number of random events to return
-  - Response `200`: array of event objects `[{ eId, name, ... }]`
+- GET `/api/v1/events/random` o GET `/api/v1/events/random?limit=X`
+  - Query parameters: `limit` (numeric, required) — numero di eventi casuali da restituire.
+  - Response `200`: array di oggetti del tipo `[{ eId, description, effect }]`
   - Response `400`: `{ "errors": "Missing or invalid limit query parameter" }`
   - Response `500`: `{ "error": "string" }`
 
@@ -52,13 +52,13 @@
 ## /api/v1/users
 
 - GET `/api/v1/users/score`
-  - No parameters (requires authenticated session)
+  - Richiesta sessione autenticata
   - Response `200`: `{ "score": number }`
   - Response `404`: `{ "error": "User not found" }`
   - Response `500`: `{ "error": "string" }`
 
 - PATCH `/api/v1/users/score`
-  - Request body: `{ "score": number }` (must be numeric; if negative, stored as `0`)
+  - Request body: `{ "score": number }` (deve essere un numero; se < 0 viene memorizzato come `0`)
   - Response `200`: `{ "message": "Score updated successfully", "score": number }`
   - Response `400`: `{ "errors": [{ "msg": "string", "param": "score", ... }] }`
   - Response `404`: `{ "error": "User not found" }`
@@ -66,7 +66,7 @@
 
 - GET `/api/v1/users/rank`
   - No parameters
-  - Response `200`: array of ranked users `[{ uId, username, score, ... }]`
+  - Response `200`: array della classifica globale `[{ uId, username, score, ... }]`
   - Response `500`: `{ "error": "string" }`
 
 ---
@@ -75,7 +75,17 @@
 
 - GET `/api/v1/routes`
   - No parameters
-  - Response `200`: array of route objects `[{ rId, name, ... }]`
+  - Response `200`: array di oggetti del tipo `[{
+    "rId": 1,
+    "s1": {
+        "sId": 9,
+        "name": "Taubstummengasse"
+    },
+    "s2": {
+        "sId": 1,
+        "name": "Karlsplatz"
+    }
+}, ... ]`
   - Response `500`: `{ "error": "string" }`
 
 ---
@@ -84,18 +94,18 @@
 
 - GET `/api/v1/stations`
   - No parameters
-  - Response `200`: array of station objects `[{ sId, name, ... }]`
+  - Response `200`: array di oggetti del tipo `[{ sId, name }]`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/stations/:sId`
   - Path parameters: `sId` — station ID
-  - Response `200`: station object `{ sId, name, ... }`
+  - Response `200`: oggetto stazione `{ sId, name }`
   - Response `404`: `{ "error": "Station not found" }`
   - Response `500`: `{ "error": "string" }`
 
 - POST `/api/v1/stations`
-  - Request body: `{ "sIds": ["string", "string", ...] }` — array of station IDs
-  - Response `200`: array of station objects `[{ sId, name, ... }]`
+  - Request body: `{ "sIds": ["string", "string", ...] }` — array di sIds
+  - Response `200`: array di oggetti del tipo `[{ sId, name }]`
   - Response `400`: `{ "error": "sIds must be an array" }`
   - Response `500`: `{ "error": "string" }`
 
@@ -103,21 +113,21 @@
 
 ## /api/v1/lines
 
-- GET `/api/v1/lines`
-  - Query parameters: `include` (optional) — if set to `"stations"`, returns each line with its associated stations
-  - Response `200` (default): array of line objects `[{ lId, name, ... }]`
-  - Response `200` (include=stations): array of line objects with nested stations `[{ lId, name, stations: [...] }]`
+- GET `/api/v1/lines` o GET `/api/v1/lines?include=stations`
+  - Query parameters: `include` (optional) — se viene inserito `"stations"`, ritorna ogni linea con le stazioni annidate.
+  - Response `200` (default): array of line objects `[{ lId, name }]`
+  - Response `200` (include=stations): `[{ lId, stations: [{ sId, name }] }]`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/lines/:lId`
-  - Path parameters: `lId` — line ID
-  - Response `200`: line object `{ lId, name, ... }`
+  - Path parameters: `lId`
+  - Response `200`: line object `{ lId, name }`
   - Response `404`: `{ "error": "Line not found" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/lines/:lId/stations`
-  - Path parameters: `lId` — line ID
-  - Response `200`: array of station objects `[{ sId, name, ... }]`
+  - Path parameters: `lId`
+  - Response `200`: arrray del tipo `[{ sId, stations: [{ sId, name }] }]`, se la linea non esiste ritorna un array vuoto.
   - Response `500`: `{ "error": "string" }`
 
 ---
@@ -126,7 +136,21 @@
 
 - GET `/api/v1/game/start`
   - No parameters
-  - Response `200`: game object `{ ... }` (result of generated game)
+  - Response `200`: game object `{
+    "stazioneInizioId": 4,
+    "stazioneFineId": 6,
+    "percorsiPossibili": [
+        [
+            4,
+            10,
+            1,
+            2,
+            3,
+            12,
+            6
+        ],
+    ]
+}`
 
 ## Database Tables
 
@@ -143,7 +167,7 @@
   - `MetroAndStations`: Visualizza la mappa con i soli puntini e le stazioni di arrivo e di partenza che il gioco ha selezionato per il giocatore.
   - `SelectRoutes`: Permette la selezione dei vari tratti bidirezionali e li aggiunge in una lista di tratti selezionati.
   - `SelectedRoutes`: Visualizza i tratti selezionati. Permette di inviare i tratti selezionati o di rimuoverli tutti.
-- `EventPage` (in `client/src/components/EventPage.jsx`): component purpose and main functionality
+- `EventPage` (in `client/src/components/EventPage.jsx`): Visualizza gli eventi associati a ciascuna tratta in maniera sequenzale. Se la tratta non è corretta tutte le monete vengono perse.
 
 ## Screenshot
 
@@ -156,7 +180,7 @@
 > Questa immagine mostra la debug mode attiva, infatti vengono visualizzati gli ID delle stazioni in alto a destra e affianco ad ogni tratta.
 
 ![Screenshot](./img/5.png)
-![Screenshot](./img/6.png)
+![Screenshot](./img/6-V2.png)
 ![Screenshot](./img/7.png)
 ![Screenshot](./img/8-Url_non_esistente.png)
 

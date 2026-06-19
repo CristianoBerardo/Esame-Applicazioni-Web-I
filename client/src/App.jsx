@@ -263,7 +263,7 @@ function App() {
         />
         <Route
           path={PATHS.classifica}
-          element={<Ranking loggedIn={loggedIn} />}
+          element={<Ranking loggedIn={loggedIn} nickname={nickname} />}
         />
         <Route path={PATHS.regole} element={<Regole />} />
 
