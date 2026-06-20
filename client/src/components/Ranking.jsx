@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Container, Table } from "react-bootstrap";
 import { getRanking } from "../api/user";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
+import { PiCoinsThin } from "react-icons/pi";
 
 export default function Ranking({ loggedIn, nickname }) {
   const [rankingData, setRankingData] = useState([]);
@@ -10,7 +11,9 @@ export default function Ranking({ loggedIn, nickname }) {
     const fetchRankingData = async () => {
       try {
         const data = await getRanking();
-        setRankingData(data);
+        const dataWithoutNullScores = data.filter((player) => player.score !== null);
+
+        setRankingData(dataWithoutNullScores);
       } catch (error) {
         console.error("Error fetching ranking data:", error);
       }
@@ -28,14 +31,14 @@ export default function Ranking({ loggedIn, nickname }) {
           <MessageIfNoLoggedIn messaggio="Effettua il Sign In per vedere la classifica :)" />
         )}
         {loggedIn && (
-          <>
+          <Container fluid className="mt-4 w-50">
             <h1 className="text-center mt-5">Classifica</h1>
             <Table striped bordered hover className="mt-4">
               <thead>
                 <tr>
                   <th>Posizione</th>
                   <th>Nickname</th>
-                  <th>Punteggio</th>
+                  <th>Monete</th>
                 </tr>
               </thead>
               <tbody>
@@ -48,11 +51,13 @@ export default function Ranking({ loggedIn, nickname }) {
                       <td>{player.nickname}</td>
                     )}
                     <td>{player.score}</td>
+                    
+                    <PiCoinsThin size={30} className="me-1" />
                   </tr>
                 ))}
               </tbody>
             </Table>
-          </>
+          </Container>
         )}
       </Container>
     </>

@@ -55,27 +55,34 @@ const getRanking = async () => {
 
 const setScore = async ({ score }) => {
   const previousUserScore = await getScore();
-  const newScore = score + previousUserScore.score;
-  const response = await fetch(`${API_BASE_URL}/v1/users/score`, {
-    method: "PATCH",
-    credentials: "include",
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ score: newScore }),
-  });
+  if (
+    previousUserScore.score === null ||
+    previousUserScore.score === undefined ||
+    previousUserScore.score < score
+  ) {
+    const response = await fetch(`${API_BASE_URL}/v1/users/score`, {
+      method: "PATCH",
+      credentials: "include",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ score: score }),
+    });
 
-  if (!response.ok) {
-    throw new Error("Failed to set score");
+    if (!response.ok) {
+      throw new Error("Failed to set score");
+    }
+    return response.json();
   }
-  return response.json();
+
+  return;
 };
 
 const getScore = async () => {
   const response = await fetch(`${API_BASE_URL}/v1/users/score`, {
     credentials: "include",
-    cache: "no-store", 
+    cache: "no-store",
   });
   const score = await response.json();
   if (response.ok) {
@@ -85,4 +92,4 @@ const getScore = async () => {
   }
 };
 
-export { getRanking, getUserInfo, logIn, logOut, setScore, getScore };
+export { getRanking, getScore, getUserInfo, logIn, logOut, setScore };

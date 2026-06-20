@@ -31,6 +31,18 @@ export default function SelectedRoutes({
       <Row className="mt-auto">
         <Container className="d-flex justify-content-center mt-4">
           <Button
+            type="reset"
+            variant="outline-danger"
+            className="mt-3"
+            onClick={() => {
+              // setUserRoutes([]);
+              removeAllUserRoutes();
+            }}
+            style={{marginRight: "1rem"}}
+          >
+            Cancella
+          </Button>
+          <Button
             as={Link}
             to={PATHS.eventi}
             type="submit"
@@ -43,17 +55,6 @@ export default function SelectedRoutes({
             }}
           >
             Invia
-          </Button>
-          <Button
-            type="reset"
-            variant="outline-danger"
-            className="mt-3"
-            onClick={() => {
-              // setUserRoutes([]);
-              removeAllUserRoutes();
-            }}
-          >
-            Cancella
           </Button>
         </Container>
       </Row>

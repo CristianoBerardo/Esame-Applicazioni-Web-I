@@ -59,12 +59,16 @@ export default function RouteTable({
                   <Monete monete={NUMERO_MONETE_INIZIALI} />
                   <Timer handleTimerOver={handleTimerOver} />
                 </Container>
+
                 <Row>
-                  <MetroAndStations
-                    startStation={startStation}
-                    endStation={endStation}
-                    mappa_vuota={mappa_vuota}
-                  />
+                  <Col>
+                    <MetroAndStations
+                      startStation={startStation}
+                      endStation={endStation}
+                      mappa_vuota={mappa_vuota}
+                    />
+                  </Col>
+
                   <Col>
                     <SelectionRoutes
                       routeData={routeData}
@@ -73,7 +77,8 @@ export default function RouteTable({
                       handleRouteDeselection={handleRouteDeselection}
                     />
                   </Col>
-                  <Col className="d-flex flex-column pb-4">
+
+                  <Col>
                     <SelectedRoutes
                       userRoutes={userRoutes}
                       validateUserRoutes={validateUserRoutes}

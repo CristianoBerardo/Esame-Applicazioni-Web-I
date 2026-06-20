@@ -21,7 +21,7 @@ export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
 
           <Navbar.Collapse id="basic-navbar-nav">
             <Navbar.Text>
-              {loggedIn && <Link to={PATHS.classifica}>Classifica</Link>}{" "}
+              {loggedIn && <Link to={PATHS.classifica} style={{paddingRight: "1rem"}}>Classifica</Link>}{" "}
               <Link to={PATHS.regole}>Regole</Link>
             </Navbar.Text>
           </Navbar.Collapse>
@@ -31,7 +31,7 @@ export default function NavigationBar({ loggedIn, handleLogout, nickname }) {
               <>
                 <Navbar.Text>
                   {nickname}{" "}
-                  <Link variant="link" to={PATHS.home} onClick={handleLogout}>
+                  <Link variant="link" to={PATHS.home} onClick={handleLogout} style={{paddingLeft: "1rem"}}>
                     Sign Out
                   </Link>
                 </Navbar.Text>

@@ -1,11 +1,11 @@
 import "bootstrap/dist/css/bootstrap.min.css";
-import { useEffect, useState } from "react";
+import { cache, useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router";
 import { getRandomEvent } from "./api/event";
 import { getGame } from "./api/game";
 import { getRoutes } from "./api/route";
 import { getStation } from "./api/station";
-import { getScore, logIn } from "./api/user";
+import { getScore, logIn, logOut } from "./api/user";
 import "./App.css";
 import EventPage from "./components/EventPage";
 import LoginForm from "./components/LoginForm";
@@ -46,9 +46,14 @@ function App() {
     }
   };
 
-  const handleLogout = () => {
-    setLoggedIn(false);
-    setUser({ nickname: "", score: 0 });
+  const handleLogout = async () => {
+    try { 
+      await logOut();
+      setLoggedIn(false);
+      setUser({ nickname: "", score: 0 });
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
   };
 
   const setTimeOver = () => {

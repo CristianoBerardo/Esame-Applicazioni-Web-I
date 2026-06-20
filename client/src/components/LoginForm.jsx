@@ -47,10 +47,6 @@ export default function LoginForm({ handleLogin }) {
             </Form.Group>
 
             <Container fluid className="text-center">
-              <Button type="submit" variant="outline-primary">
-                Login
-              </Button>
-
               <Button
                 type="button"
                 className="mx-2 my-2"
@@ -58,6 +54,9 @@ export default function LoginForm({ handleLogin }) {
                 href={PATHS.home}
               >
                 Cancel
+              </Button>
+              <Button type="submit" variant="outline-primary">
+                Login
               </Button>
             </Container>
           </Form>

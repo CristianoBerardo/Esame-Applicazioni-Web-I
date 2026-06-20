@@ -32,6 +32,7 @@ export default function EventPage({
 
   useEffect(() => {
     if (!isUserRoutesValid) {
+      setNewScore(0);
       return;
     }
 

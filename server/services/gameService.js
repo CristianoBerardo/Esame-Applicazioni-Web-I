@@ -95,10 +95,9 @@ function findAllPaths(stazioneInizio, stazioneFine, graph) {
 import { getRoutes } from "../dao/route.js";
 
 export const generaPartita = async () => {
-  // 1. Recupera i segmenti dal DB tramite il DAO
   const rotte = await getRoutes();
 
-  // 2. Costruisci il grafo in memoria
+  //  grafo in memoria
   const graph = buildAdjacencyList(rotte);
 
   // Ottieni la lista di tutte le stazioni uniche presenti nel grafo
