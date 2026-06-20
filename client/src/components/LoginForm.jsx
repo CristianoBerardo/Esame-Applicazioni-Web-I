@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Button, Col, Container, Form, Row } from "react-bootstrap";
 import { PATHS } from "../config/path";
 
-export default function LoginForm({ handleLogin }) {
+export default function LoginForm({ handleLogin, loginError }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,6 +46,11 @@ export default function LoginForm({ handleLogin }) {
                 onChange={(ev) => setPassword(ev.target.value)}
               />
             </Form.Group>
+            {loginError == true && (
+              <p style={{ color: "red", textAlign: "center" }}>
+                Credenziali non valide. Riprova.
+              </p>
+            )}
 
             <Container fluid className="text-center">
               <Button

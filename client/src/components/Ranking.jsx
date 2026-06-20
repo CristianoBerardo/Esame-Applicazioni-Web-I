@@ -52,9 +52,10 @@ export default function Ranking({ loggedIn, nickname }) {
                     ) : (
                       <td>{player.nickname}</td>
                     )}
-                    <td>{player.score}</td>
-
-                    <PiCoinsThin size={30} className="me-1" />
+                    <td>
+                      {player.score}
+                      <PiCoinsThin size={20} className="me-1" style={{marginLeft: "5px"}}/>
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -1,5 +1,5 @@
 import "bootstrap/dist/css/bootstrap.min.css";
-import { cache, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router";
 import { getRandomEvent } from "./api/event";
 import { getGame } from "./api/game";
@@ -33,6 +33,8 @@ function App() {
 
   const [timer, setTimer] = useState(false);
 
+  const [loginError, setLoginError] = useState(false);
+
   const navigate = useNavigate();
 
   const handleLogin = async (credentials) => {
@@ -42,15 +44,16 @@ function App() {
       setUser({ nickname: user.nickname, score: user.score });
       navigate(PATHS.home);
     } catch (err) {
-      console.error("Login failed:", err);
+      setLoginError(true);
     }
   };
 
   const handleLogout = async () => {
-    try { 
+    try {
       await logOut();
       setLoggedIn(false);
       setUser({ nickname: "", score: 0 });
+      setLoginError(false);
     } catch (err) {
       console.error("Logout failed:", err);
     }
@@ -81,7 +84,6 @@ function App() {
   };
 
   const validateUserRoutes = () => {
-
     // 1. Estraggo e rendo unici gli ID scelti dall'utente
     const selectedStationsIds = userRoutes.flatMap((route) => [
       route.s1.sId,
@@ -97,12 +99,10 @@ function App() {
       // Normalizzo il percorso no duplicati
       const uniquePercorso = [...new Set(percorso)];
 
-
       // 2. PRIMO CONTROLLO: Hanno la stessa lunghezza?
       if (uniqueSelectedRouteIds.length !== uniquePercorso.length) {
         return false;
       }
-
 
       // 3. SECONDO CONTROLLO: Gli elementi combaciano?
       const elementiCombaciano = uniqueSelectedRouteIds.every((userRouteId) => {
@@ -183,14 +183,15 @@ function App() {
     setEventi([]);
     setTimer(false);
 
-    await fetchGameData();
-
     try {
       const updatedUser = await getScore();
-      setUser({
-        nickname: updatedUser.nickname,
+      setUser((prevUser) => ({
+        ...prevUser,
         score: updatedUser.score,
-      });
+      }));
+
+      await fetchGameData();
+      console.log("fatchGameData");
     } catch (error) {
       console.error(
         "Errore nel recupero dello score aggiornato dal DB:",
@@ -198,7 +199,6 @@ function App() {
       );
     }
   };
-
   return (
     <Routes>
       <Route
@@ -245,7 +245,9 @@ function App() {
 
         <Route
           path={PATHS.login}
-          element={<LoginForm handleLogin={handleLogin} />}
+          element={
+            <LoginForm handleLogin={handleLogin} loginError={loginError} />
+          }
         />
 
         <Route path="*" element={<UrlNotDefined />} />
