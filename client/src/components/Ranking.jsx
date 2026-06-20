@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Container, Table } from "react-bootstrap";
+import { PiCoinsThin } from "react-icons/pi";
 import { getRanking } from "../api/user";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
-import { PiCoinsThin } from "react-icons/pi";
 
 export default function Ranking({ loggedIn, nickname }) {
   const [rankingData, setRankingData] = useState([]);
@@ -11,7 +11,9 @@ export default function Ranking({ loggedIn, nickname }) {
     const fetchRankingData = async () => {
       try {
         const data = await getRanking();
-        const dataWithoutNullScores = data.filter((player) => player.score !== null);
+        const dataWithoutNullScores = data.filter(
+          (player) => player.score !== null,
+        );
 
         setRankingData(dataWithoutNullScores);
       } catch (error) {
@@ -51,7 +53,7 @@ export default function Ranking({ loggedIn, nickname }) {
                       <td>{player.nickname}</td>
                     )}
                     <td>{player.score}</td>
-                    
+
                     <PiCoinsThin size={30} className="me-1" />
                   </tr>
                 ))}

@@ -78,7 +78,7 @@ export default function RouteTable({
                     />
                   </Col>
 
-                  <Col>
+                  <Col className="d-flex flex-column pb-4">
                     <SelectedRoutes
                       userRoutes={userRoutes}
                       validateUserRoutes={validateUserRoutes}
