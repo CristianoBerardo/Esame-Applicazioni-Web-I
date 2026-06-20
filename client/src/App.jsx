@@ -84,36 +84,90 @@ function App() {
   };
 
   const validateUserRoutes = () => {
-    // 1. Estraggo e rendo unici gli ID scelti dall'utente
-    const selectedStationsIds = userRoutes.flatMap((route) => [
-      route.s1.sId,
-      route.s2.sId,
-    ]);
-    // console.log("Step 1a: ID estratti =", selectedStationsIds);
+    // array di coppie di percorsi  [{1-5},{5-10}]
+    console.log(userRoutes);
 
-    const uniqueSelectedRouteIds = [...new Set(selectedStationsIds)];
+    if (userRoutes.length === 0) {
+      setIsUserRoutesValid(false);
+      return;
+    }
 
-    const isValid = percorsiPossibili.some((percorso, index) => {
-      // console.log(`\nAnalizzando percorsiPossibili[${index}]:`, percorso);
+    // array di array di percorsi possibili [[1,5,10],[1,6,10]]
+    // console.log("Percorsi possibili:", percorsiPossibili);
 
-      // Normalizzo il percorso no duplicati
-      const uniquePercorso = [...new Set(percorso)];
+    // Controllo stazione di partenza
+    if (
+      userRoutes[0].s1.sId !== percorsiPossibili[0][0] &&
+      userRoutes[0].s2.sId !== percorsiPossibili[0][0]
+    ) {
+      console.log("Controllo stazione di partenza fallito");
+      setIsUserRoutesValid(false);
+      return;
+    }
 
-      // 2. PRIMO CONTROLLO: Hanno la stessa lunghezza?
-      if (uniqueSelectedRouteIds.length !== uniquePercorso.length) {
-        return false;
+    // Controllo stazione di arrivo
+    if (
+      userRoutes[userRoutes.length - 1].s1.sId !==
+        percorsiPossibili[percorsiPossibili.length - 1][
+          percorsiPossibili[percorsiPossibili.length - 1].length - 1
+        ] &&
+      userRoutes[userRoutes.length - 1].s2.sId !==
+        percorsiPossibili[percorsiPossibili.length - 1][
+          percorsiPossibili[percorsiPossibili.length - 1].length - 1
+        ]
+    ) {
+      console.log("Controllo stazione di arrivo fallito");
+      setIsUserRoutesValid(false);
+      return;
+    }
+
+    const filteredPercorsiPossibili = percorsiPossibili.filter(
+      (percorso) => percorso.length === userRoutes.length + 1,
+    );
+
+    console.log("Percorsi possibili filtrati:", filteredPercorsiPossibili);
+
+    if (filteredPercorsiPossibili.length === 0) {
+      console.log("Nessun percorso possibile corrisponde alla lunghezza dei percorsi utente");
+      setIsUserRoutesValid(false);
+      return;
+    }
+
+    let indexTrattoUtente = 0;
+  
+    for (const percorsoPossibile of filteredPercorsiPossibili) {
+      for (
+        let index = 0;
+        index < percorsoPossibile.length - 1;
+        index++, indexTrattoUtente++
+      ) {
+        // controllo le coppie
+
+        const stazione1 = userRoutes[indexTrattoUtente].s1.sId;
+        const stazione2 = userRoutes[indexTrattoUtente].s2.sId;
+
+        const primaStazionePercorsoPossibile = percorsoPossibile[index];
+        const secondaStazionePercorsoPossibile = percorsoPossibile[index + 1];
+
+        console.log(
+          `Controllo coppia utente (${stazione1}, ${stazione2}) con percorso possibile (${primaStazionePercorsoPossibile}, ${secondaStazionePercorsoPossibile})\n`,
+        );
+
+        if (
+          (stazione1 === primaStazionePercorsoPossibile &&
+            stazione2 === secondaStazionePercorsoPossibile) ||
+          (stazione1 === secondaStazionePercorsoPossibile &&
+            stazione2 === primaStazionePercorsoPossibile)
+        ) {
+          console.log("Coppia utente valida");
+        } else {
+          setIsUserRoutesValid(false);
+          return;
+        }
       }
+    }
 
-      // 3. SECONDO CONTROLLO: Gli elementi combaciano?
-      const elementiCombaciano = uniqueSelectedRouteIds.every((userRouteId) => {
-        const trovato = uniquePercorso.includes(userRouteId);
-        return trovato;
-      });
-
-      return elementiCombaciano;
-    });
-
-    setIsUserRoutesValid(isValid);
+    setIsUserRoutesValid(true);
   };
 
   const fetchEvents = async (eventsNumber) => {
@@ -191,7 +245,6 @@ function App() {
       }));
 
       await fetchGameData();
-      console.log("fatchGameData");
     } catch (error) {
       console.error(
         "Errore nel recupero dello score aggiornato dal DB:",
