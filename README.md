@@ -19,13 +19,24 @@
 ## /api/v1/sessions
 
 - POST `/api/v1/sessions`
-  - Request body: `{ "username": "string", "password": "string" }`
-  - Response `201`: user object `{ uId, nickname, score }`
+  - Request body: `{
+    "username": "mozart@gmail.com",
+    "password": "mozart@gmail.com"
+}`
+  - Response `201`: user object `{
+    "uId": 1,
+    "nickname": "MozartGamer",
+    "score": 0
+}`
   - Response `401`: `{ "error": "Unauthorized" }`
 
 - GET `/api/v1/sessions`
   - No parameters
-  - Response `200`: user object `{ uId, nickname, score }`
+  - Response `200`: user object `{
+    "uId": 1,
+    "nickname": "MozartGamer",
+    "score": 15
+}`
   - Response `401`: `{ "error": "Not authenticated" }`
 
 - DELETE `/api/v1/sessions`
@@ -38,13 +49,21 @@
 
 - GET `/api/v1/events`
   - No parameters
-  - Response `200`: array di oggetti del tipo `[{ eId, description, effect }]`
+  - Response `200`: array di oggetti del tipo `[{
+    "eId": 1,
+    "description": "Viaggio tranquillo",
+    "effect": 0
+}]`
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/events/random` o GET `/api/v1/events/random?limit=X`
   - Query parameters: `limit` (numeric, required) — numero di eventi casuali da restituire.
-  - Response `200`: array di oggetti del tipo `[{ eId, description, effect }]`
+  - Response `200`: array di oggetti del tipo `[{
+    "eId": 12,
+    "description": "Passeggero simpatico",
+    "effect": 1
+}]`
   - Response `400`: `{ "errors": "Missing or invalid limit query parameter" }`
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
@@ -61,8 +80,13 @@
   - Response `500`: `{ "error": "string" }`
 
 - PATCH `/api/v1/users/score`
-  - Request body: `{ "score": number }` (deve essere un numero; se < 0 viene memorizzato come `0`)
-  - Response `200`: `{ "message": "Score updated successfully", "score": number }`
+  - Request body: `{
+    "score": 0
+}` deve essere un numero; se < 0 viene memorizzato come `0`
+  - Response `200`: `{
+    "message": "Score updated successfully",
+    "score": 0
+}`
   - Response `400`: `{
     "errors": [
         {
@@ -79,7 +103,11 @@
 
 - GET `/api/v1/users/rank`
   - No parameters
-  - Response `200`: array della classifica globale `[{ uId, nickname, score }]`
+  - Response `200`: array della classifica globale `[{
+    "uId": 3,
+    "nickname": "FranzNewbie",
+    "score": 10
+}]`
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
@@ -109,20 +137,31 @@
 
 - GET `/api/v1/stations`
   - No parameters
-  - Response `200`: array di oggetti del tipo `[{ sId, name }]`
+  - Response `200`: array di oggetti del tipo `[{
+    "sId": 1,
+    "name": "Karlsplatz"
+}]`
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/stations/:sId`
   - Path parameters: `sId` — station ID
-  - Response `200`: oggetto stazione `{ sId, name }`
+  - Response `200`: oggetto stazione `{
+    "sId": 1,
+    "name": "Karlsplatz"
+}`
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `404`: `{ "error": "Station not found" }`
   - Response `500`: `{ "error": "string" }`
 
 - POST `/api/v1/stations`
-  - Request body: `{ "sIds": ["string", "string", ...] }` — array di sIds
-  - Response `200`: array di oggetti del tipo `[{ sId, name }]`
+  - Request body: `{
+    "sIds" : [1,2,3,13]
+}` — array di sIds
+  - Response `200`: array di oggetti del tipo `[{
+    "sId": 1,
+    "name": "Karlsplatz"
+}]`
   - Response `400`: `{ "error": "sIds must be an array" }`
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
@@ -133,21 +172,39 @@
 
 - GET `/api/v1/lines` o GET `/api/v1/lines?include=stations`
   - Query parameters: `include` (optional) — se viene inserito `"stations"`, ritorna ogni linea con le stazioni annidate.
-  - Response `200` (default): array of line objects `[{ lId, name }]`
-  - Response `200` (include=stations): `[{ lId, stations: [{ sId, name }] }]`
+  - Response `200` (default): array of line objects `[ {
+    "lId": 1,
+    "name": "U1 - Rossa"
+}]`
+  - Response `200` (include=stations): `[{
+"lId": 1,
+"stations": [
+    {
+        "sId": 1,
+        "name": "Karlsplatz"
+    }]
+   }]`
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/lines/:lId`
   - Path parameters: `lId`
-  - Response `200`: line object `{ lId, name }`
+  - Response `200`: line object `{
+    "lId": 1,
+    "name": "U1 - Rossa"
+}`
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `404`: `{ "error": "Line not found" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/lines/:lId/stations`
   - Path parameters: `lId`
-  - Response `200`: arrray del tipo `[{ sId, stations: [{ sId, name }] }]`, se la linea non esiste ritorna un array vuoto.
+  - Response `200`: arrray del tipo `{"lId": "4",
+"stations": [
+    {
+        "sId": 1,
+        "name": "Karlsplatz"
+    }]}`, se la linea non esiste ritorna un array vuoto.
   - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
