@@ -8,10 +8,10 @@ lineRouter.get("/", async (req, res) => {
   try {
     if (req.query.include === "stations") {
       const linesStations = await getAllLinesStations();
-      return res.json(linesStations);
+      return res.status(200).json(linesStations);
     }
     const lines = await getLines();
-    res.json(lines);
+    res.status(200).json(lines);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -20,7 +20,7 @@ lineRouter.get("/", async (req, res) => {
 lineRouter.get("/:lId/stations", async (req, res) => {
   try {
     const stations = await getStationsByLine(req.params.lId);
-    res.json(stations);
+    res.status(200).json(stations);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -32,7 +32,7 @@ lineRouter.get("/:lId", async (req, res) => {
     if (!line) {
       return res.status(404).json({ error: "Line not found" });
     }
-    res.json(line);
+    res.status(200).json(line);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

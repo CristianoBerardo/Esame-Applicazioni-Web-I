@@ -8,7 +8,7 @@ const eventRouter = Router();
 eventRouter.get("/", async (req, res) => {
   try {
     const events = await getEvents();
-    res.json(events);
+    res.status(200).json(events);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -28,7 +28,7 @@ eventRouter.get("/random", [check("limit").isNumeric()], async (req, res) => {
 
     const limit = parseInt(req.query.limit) || 1;
 
-    res.json(randomEvents({ limit, events }));
+    res.status(200).json(randomEvents({ limit, events }));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

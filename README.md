@@ -12,7 +12,7 @@
 - Route `/regole`: Pagina che mostra le regole del gioco.
 - Route `/percorso`: Pagina di gioco che visualizza la mappa della metropolitana di Vienna contenente solo i puntini delle stazioni. Il giocatore deve selezionare i tratti in accordo alla stazione di partenza e di arrivo proposte dall'applicazione.
 - Route `/eventi`: Pagina che mostra gli eventi per ogni tratta. Se non è corretta la tratta viene visualizzato solo un messaggio.
-- Route `/*`: Pagina di errore, viene visualizzata quando l'utente prova ad accedere a una route non esistente.
+- Route `*`: Pagina di errore, viene visualizzata quando l'utente prova ad accedere a una route non esistente.
 
 ## API Server
 
@@ -20,12 +20,12 @@
 
 - POST `/api/v1/sessions`
   - Request body: `{ "username": "string", "password": "string" }`
-  - Response `201`: user object `{ uId, username, score }`
+  - Response `201`: user object `{ uId, nickname, score }`
   - Response `401`: `{ "error": "Unauthorized" }`
 
 - GET `/api/v1/sessions`
   - No parameters
-  - Response `200`: user object `{ uId, username, score }`
+  - Response `200`: user object `{ uId, nickname, score }`
   - Response `401`: `{ "error": "Not authenticated" }`
 
 - DELETE `/api/v1/sessions`
@@ -39,12 +39,14 @@
 - GET `/api/v1/events`
   - No parameters
   - Response `200`: array di oggetti del tipo `[{ eId, description, effect }]`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/events/random` o GET `/api/v1/events/random?limit=X`
   - Query parameters: `limit` (numeric, required) — numero di eventi casuali da restituire.
   - Response `200`: array di oggetti del tipo `[{ eId, description, effect }]`
   - Response `400`: `{ "errors": "Missing or invalid limit query parameter" }`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 ---
@@ -54,19 +56,31 @@
 - GET `/api/v1/users/score`
   - Richiesta sessione autenticata
   - Response `200`: `{ "score": number }`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `404`: `{ "error": "User not found" }`
   - Response `500`: `{ "error": "string" }`
 
 - PATCH `/api/v1/users/score`
   - Request body: `{ "score": number }` (deve essere un numero; se < 0 viene memorizzato come `0`)
   - Response `200`: `{ "message": "Score updated successfully", "score": number }`
-  - Response `400`: `{ "errors": [{ "msg": "string", "param": "score", ... }] }`
+  - Response `400`: `{
+    "errors": [
+        {
+            "type": "field",
+            "msg": "Invalid value",
+            "path": "score",
+            "location": "body"
+        }
+    ]
+}`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `404`: `{ "error": "User not found" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/users/rank`
   - No parameters
-  - Response `200`: array della classifica globale `[{ uId, username, score, ... }]`
+  - Response `200`: array della classifica globale `[{ uId, nickname, score }]`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 ---
@@ -86,7 +100,8 @@
         "name": "Karlsplatz"
     }
 }, ... ]`
-  - Response `500`: `{ "error": "string" }`
+- Response `401`: `{ "error": "Unauthorized" }`
+- Response `500`: `{ "error": "string" }`
 
 ---
 
@@ -95,11 +110,13 @@
 - GET `/api/v1/stations`
   - No parameters
   - Response `200`: array di oggetti del tipo `[{ sId, name }]`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/stations/:sId`
   - Path parameters: `sId` — station ID
   - Response `200`: oggetto stazione `{ sId, name }`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `404`: `{ "error": "Station not found" }`
   - Response `500`: `{ "error": "string" }`
 
@@ -107,6 +124,7 @@
   - Request body: `{ "sIds": ["string", "string", ...] }` — array di sIds
   - Response `200`: array di oggetti del tipo `[{ sId, name }]`
   - Response `400`: `{ "error": "sIds must be an array" }`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 ---
@@ -117,17 +135,20 @@
   - Query parameters: `include` (optional) — se viene inserito `"stations"`, ritorna ogni linea con le stazioni annidate.
   - Response `200` (default): array of line objects `[{ lId, name }]`
   - Response `200` (include=stations): `[{ lId, stations: [{ sId, name }] }]`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/lines/:lId`
   - Path parameters: `lId`
   - Response `200`: line object `{ lId, name }`
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `404`: `{ "error": "Line not found" }`
   - Response `500`: `{ "error": "string" }`
 
 - GET `/api/v1/lines/:lId/stations`
   - Path parameters: `lId`
   - Response `200`: arrray del tipo `[{ sId, stations: [{ sId, name }] }]`, se la linea non esiste ritorna un array vuoto.
+  - Response `401`: `{ "error": "Unauthorized" }`
   - Response `500`: `{ "error": "string" }`
 
 ---
@@ -151,6 +172,8 @@
         ],
     ]
 }`
+  - Response `401`: `{ "error": "Unauthorized" }`
+  - Response `500`: `{ "error": "string" }`
 
 ## Database Tables
 
@@ -171,26 +194,49 @@
 
 ## Screenshot
 
+### Home page (non loggato)
+
 ![Screenshot](./img/0.png)
+
+### Login page
+
 ![Screenshot](./img/1.png)
+
+### Home page (loggato)
+
 ![Screenshot](./img/2-V2.png)
+
+### Schermata di gioco
+
 ![Screenshot](./img/3-V2.png)
+
+### Schermata di gioco con debug mode attiva
+
 ![Screenshot](./img/4-V2-con_debug_attivo.png)
 
-> Questa immagine mostra la debug mode attiva, infatti vengono visualizzati gli ID delle stazioni in alto a destra e affianco ad ogni tratta.
+### Schermata visualizzazione eventi e risultato finale
 
 ![Screenshot](./img/5.png)
-![Screenshot](./img/6-V2.png)
-![Screenshot](./img/7.png)
-![Screenshot](./img/8-Url_non_esistente.png)
 
-> Questa immagine mostra una pagina che non esiste.
+### Classifica
+
+![Screenshot](./img/6-V3.png)
+
+> NOTA: In classifica non viene mostrato MozartGamer perché non ha mai fatto una partita (account appena creato).
+
+### Regole di gioco
+
+![Screenshot](./img/7.png)
+
+### Pagina non esistente
+
+![Screenshot](./img/8-V2-Url_non_esistente.png)
 
 ## Users Credentials
 
-- username: mozart@gmail.com, password: mozart@gmail.com (nuovo utente, score 0)
-- username: sissi@gmail.com, password: sissi@gmail.com (utente con score 120)
-- username: franz@gmail.com, password: franz@gmail.com (utente con score 55)
+- nickname: mozart@gmail.com, password: mozart@gmail.com (nuovo utente, score 0)
+- nickname: sissi@gmail.com, password: sissi@gmail.com (utente con score 120)
+- nickname: franz@gmail.com, password: franz@gmail.com (utente con score 55)
 
 ## Use of AI Tools
 

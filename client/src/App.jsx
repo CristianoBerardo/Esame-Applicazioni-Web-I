@@ -15,6 +15,7 @@ import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
 import RouteTable from "./components/RouteTable";
 import UrlNotDefined from "./components/UrlNotDefined";
+import { DEBUG_MODE } from "./config/debug_mode";
 import { PATHS } from "./config/path";
 
 function App() {
@@ -85,7 +86,10 @@ function App() {
 
   const validateUserRoutes = () => {
     // array di coppie di percorsi  [{1-5},{5-10}]
-    console.log(userRoutes);
+
+    if (DEBUG_MODE) {
+      console.log(userRoutes);
+    }
 
     if (userRoutes.length === 0) {
       setIsUserRoutesValid(false);
@@ -100,7 +104,9 @@ function App() {
       userRoutes[0].s1.sId !== percorsiPossibili[0][0] &&
       userRoutes[0].s2.sId !== percorsiPossibili[0][0]
     ) {
-      console.log("Controllo stazione di partenza fallito");
+      if (DEBUG_MODE) {
+        console.log("Controllo stazione di partenza fallito");
+      }
       setIsUserRoutesValid(false);
       return;
     }
@@ -116,7 +122,9 @@ function App() {
           percorsiPossibili[percorsiPossibili.length - 1].length - 1
         ]
     ) {
-      console.log("Controllo stazione di arrivo fallito");
+      if (DEBUG_MODE) {
+        console.log("Controllo stazione di arrivo fallito");
+      }
       setIsUserRoutesValid(false);
       return;
     }
@@ -125,22 +133,29 @@ function App() {
       (percorso) => percorso.length === userRoutes.length + 1,
     );
 
-    console.log("Percorsi possibili filtrati:", filteredPercorsiPossibili);
+    if (DEBUG_MODE) {
+      console.log("Percorsi possibili filtrati:", filteredPercorsiPossibili);
+    }
 
     if (filteredPercorsiPossibili.length === 0) {
-      console.log("Nessun percorso possibile corrisponde alla lunghezza dei percorsi utente");
+      if (DEBUG_MODE) {
+        console.log(
+          "Nessun percorso possibile corrisponde alla lunghezza dei percorsi utente",
+        );
+      }
       setIsUserRoutesValid(false);
       return;
     }
 
     let indexTrattoUtente = 0;
-  
+    let flag_percorso_valido = true;
     for (const percorsoPossibile of filteredPercorsiPossibili) {
       for (
         let index = 0;
         index < percorsoPossibile.length - 1;
         index++, indexTrattoUtente++
       ) {
+        flag_percorso_valido = true;
         // controllo le coppie
 
         const stazione1 = userRoutes[indexTrattoUtente].s1.sId;
@@ -149,9 +164,11 @@ function App() {
         const primaStazionePercorsoPossibile = percorsoPossibile[index];
         const secondaStazionePercorsoPossibile = percorsoPossibile[index + 1];
 
-        console.log(
-          `Controllo coppia utente (${stazione1}, ${stazione2}) con percorso possibile (${primaStazionePercorsoPossibile}, ${secondaStazionePercorsoPossibile})\n`,
-        );
+        if (DEBUG_MODE) {
+          console.log(
+            `Controllo coppia utente (${stazione1}, ${stazione2}) con percorso possibile (${primaStazionePercorsoPossibile}, ${secondaStazionePercorsoPossibile})\n`,
+          );
+        }
 
         if (
           (stazione1 === primaStazionePercorsoPossibile &&
@@ -159,15 +176,23 @@ function App() {
           (stazione1 === secondaStazionePercorsoPossibile &&
             stazione2 === primaStazionePercorsoPossibile)
         ) {
-          console.log("Coppia utente valida");
+          if (DEBUG_MODE) {
+            console.log("Coppia utente valida");
+          }
         } else {
-          setIsUserRoutesValid(false);
-          return;
+          flag_percorso_valido = false;
+          break;
+
+          // altrimenti se non faccio brake non mi controlla tutti gli altri possibili percorsi esistenti possibili
+
+          // setIsUserRoutesValid(false);
+          // return;
         }
       }
     }
 
-    setIsUserRoutesValid(true);
+    if (flag_percorso_valido) setIsUserRoutesValid(true);
+    else setIsUserRoutesValid(false);
   };
 
   const fetchEvents = async (eventsNumber) => {

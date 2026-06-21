@@ -6,7 +6,7 @@ const stationsRouter = Router();
 stationsRouter.get("/", async (req, res) => {
   try {
     const stations = await getStations();
-    res.json(stations);
+    res.status(200).json(stations);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -18,7 +18,7 @@ stationsRouter.get("/:sId", async (req, res) => {
     if (!station) {
       return res.status(404).json({ error: "Station not found" });
     }
-    res.json(station);
+    res.status(200).json(station);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -31,7 +31,7 @@ stationsRouter.post("/", async (req, res) => {
       return res.status(400).json({ error: "sIds must be an array" });
     }
     const stations = await getStationsByIds(sIds);
-    res.json(stations);
+    res.status(200).json(stations);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

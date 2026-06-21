@@ -10,7 +10,7 @@ userRouter.get("/score", async (req, res) => {
     if (score === false) {
       return res.status(404).json({ error: "User not found" });
     }
-    res.json({ score: score });
+    res.status(200).json({ score: score });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -47,7 +47,7 @@ userRouter.patch("/score", [check("score").isNumeric()], async (req, res) => {
 userRouter.get("/rank", async (req, res) => {
   try {
     const rank = await getRank();
-    res.json(rank);
+    res.status(200).json(rank);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

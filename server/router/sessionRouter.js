@@ -9,7 +9,7 @@ sessionRouter.post("/", passport.authenticate("local"), function (req, res) {
 
 sessionRouter.get("/", (req, res) => {
   if (req.isAuthenticated()) {
-    res.json(req.user);
+    res.status(200).json(req.user);
   } else res.status(401).json({ error: "Not authenticated" });
 });
 
