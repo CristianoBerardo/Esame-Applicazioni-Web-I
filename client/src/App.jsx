@@ -1,122 +1,350 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import "bootstrap/dist/css/bootstrap.min.css";
+import { useEffect, useState } from "react";
+import { Route, Routes, useNavigate } from "react-router";
+import { getRandomEvent } from "./api/event";
+import { getGame } from "./api/game";
+import { getRoutes } from "./api/route";
+import { getStation } from "./api/station";
+import { getScore, logIn, logOut } from "./api/user";
+import "./App.css";
+import EventPage from "./components/EventPage";
+import LoginForm from "./components/LoginForm";
+import MetroMap from "./components/MetroMap";
+import NavigationBar from "./components/NavigationBar";
+import Ranking from "./components/Ranking";
+import Regole from "./components/Regole";
+import RouteTable from "./components/RouteTable";
+import UrlNotDefined from "./components/UrlNotDefined";
+import { DEBUG_MODE } from "./config/debug_mode";
+import { PATHS } from "./config/path";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [{ nickname, score }, setUser] = useState({ nickname: "", score: 0 });
+  const [startStation, setStartStation] = useState("");
+  const [endStation, setEndStation] = useState("");
+  const [percorsiPossibili, setPercorsiPossibili] = useState([]);
 
+  const [routeData, setRouteData] = useState([]);
+  const [userRoutes, setUserRoutes] = useState([]);
+
+  const [isUserRoutesValid, setIsUserRoutesValid] = useState(false);
+
+  const [eventi, setEventi] = useState([]);
+
+  const [timer, setTimer] = useState(false);
+
+  const [loginError, setLoginError] = useState(false);
+
+  const navigate = useNavigate();
+
+  const handleLogin = async (credentials) => {
+    try {
+      const user = await logIn(credentials);
+      setLoggedIn(true);
+      setUser({ nickname: user.nickname, score: user.score });
+      navigate(PATHS.home);
+    } catch (err) {
+      setLoginError(true);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logOut();
+      setLoggedIn(false);
+      setUser({ nickname: "", score: 0 });
+      setLoginError(false);
+    } catch (err) {
+      console.error("Logout failed:", err);
+    }
+  };
+
+  const setTimeOver = () => {
+    setTimer(true);
+  };
+
+  const handleRouteSelection = (route) => {
+    setUserRoutes((prevRoutes) => {
+      const alreadyExists = prevRoutes.some((r) => r.rId === route.rId);
+      if (alreadyExists) {
+        return prevRoutes;
+      }
+      return [...prevRoutes, route];
+    });
+  };
+
+  const handleRouteDeselection = (route) => {
+    setUserRoutes((prevRoutes) =>
+      prevRoutes.filter((r) => r.rId !== route.rId),
+    );
+  };
+
+  const removeAllUserRoutes = () => {
+    setUserRoutes([]);
+  };
+
+  const validateUserRoutes = () => {
+    // array di coppie di percorsi  [{1-5},{5-10}]
+
+    if (DEBUG_MODE) {
+      console.log(userRoutes);
+    }
+
+    if (userRoutes.length === 0) {
+      setIsUserRoutesValid(false);
+      return;
+    }
+
+    // array di array di percorsi possibili [[1,5,10],[1,6,10]]
+    // console.log("Percorsi possibili:", percorsiPossibili);
+
+    // Controllo stazione di partenza
+    if (
+      userRoutes[0].s1.sId !== percorsiPossibili[0][0] &&
+      userRoutes[0].s2.sId !== percorsiPossibili[0][0]
+    ) {
+      if (DEBUG_MODE) {
+        console.log("Controllo stazione di partenza fallito");
+      }
+      setIsUserRoutesValid(false);
+      return;
+    }
+
+    // Controllo stazione di arrivo
+    if (
+      userRoutes[userRoutes.length - 1].s1.sId !==
+        percorsiPossibili[percorsiPossibili.length - 1][
+          percorsiPossibili[percorsiPossibili.length - 1].length - 1
+        ] &&
+      userRoutes[userRoutes.length - 1].s2.sId !==
+        percorsiPossibili[percorsiPossibili.length - 1][
+          percorsiPossibili[percorsiPossibili.length - 1].length - 1
+        ]
+    ) {
+      if (DEBUG_MODE) {
+        console.log("Controllo stazione di arrivo fallito");
+      }
+      setIsUserRoutesValid(false);
+      return;
+    }
+
+    const filteredPercorsiPossibili = percorsiPossibili.filter(
+      (percorso) => percorso.length === userRoutes.length + 1,
+    );
+
+    if (DEBUG_MODE) {
+      console.log("Percorsi possibili filtrati:", filteredPercorsiPossibili);
+    }
+
+    if (filteredPercorsiPossibili.length === 0) {
+      if (DEBUG_MODE) {
+        console.log(
+          "Nessun percorso possibile corrisponde alla lunghezza dei percorsi utente",
+        );
+      }
+      setIsUserRoutesValid(false);
+      return;
+    }
+
+    let indexTrattoUtente = 0;
+    let flag_percorso_valido = true;
+    for (const percorsoPossibile of filteredPercorsiPossibili) {
+      for (
+        let index = 0;
+        index < percorsoPossibile.length - 1;
+        index++, indexTrattoUtente++
+      ) {
+        flag_percorso_valido = true;
+        // controllo le coppie
+
+        const stazione1 = userRoutes[indexTrattoUtente].s1.sId;
+        const stazione2 = userRoutes[indexTrattoUtente].s2.sId;
+
+        const primaStazionePercorsoPossibile = percorsoPossibile[index];
+        const secondaStazionePercorsoPossibile = percorsoPossibile[index + 1];
+
+        if (DEBUG_MODE) {
+          console.log(
+            `Controllo coppia utente (${stazione1}, ${stazione2}) con percorso possibile (${primaStazionePercorsoPossibile}, ${secondaStazionePercorsoPossibile})\n`,
+          );
+        }
+
+        if (
+          (stazione1 === primaStazionePercorsoPossibile &&
+            stazione2 === secondaStazionePercorsoPossibile) ||
+          (stazione1 === secondaStazionePercorsoPossibile &&
+            stazione2 === primaStazionePercorsoPossibile)
+        ) {
+          if (DEBUG_MODE) {
+            console.log("Coppia utente valida");
+          }
+        } else {
+          flag_percorso_valido = false;
+          break;
+
+          // altrimenti se non faccio brake non mi controlla tutti gli altri possibili percorsi esistenti possibili
+
+          // setIsUserRoutesValid(false);
+          // return;
+        }
+      }
+    }
+
+    if (flag_percorso_valido) setIsUserRoutesValid(true);
+    else setIsUserRoutesValid(false);
+  };
+
+  const fetchEvents = async (eventsNumber) => {
+    try {
+      const events = await getRandomEvent(eventsNumber);
+      setEventi(events);
+    } catch (error) {
+      console.log("Error fetching events data:", error);
+    }
+  };
+
+  const fetchGameData = async () => {
+    try {
+      const gameData = await getGame();
+      const stazioneInizio = gameData.stazioneInizioId;
+      const stazioneFine = gameData.stazioneFineId;
+
+      const stazioneInizioName = await getStation(stazioneInizio);
+      const stazioneFineName = await getStation(stazioneFine);
+
+      setStartStation(stazioneInizioName.name);
+      setEndStation(stazioneFineName.name);
+      setPercorsiPossibili(gameData.percorsiPossibili);
+    } catch (error) {
+      console.error("Error fetching game data:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (loggedIn) {
+      async function initializeGame() {
+        await fetchGameData();
+      }
+      initializeGame();
+    }
+  }, [loggedIn]);
+
+  useEffect(() => {
+    const fetchRouteData = async () => {
+      try {
+        const data = await getRoutes();
+
+        const expandedData = data.flatMap((route) => {
+          return [
+            {
+              rId: route.rId,
+              s1: { name: route.s1.name, sId: route.s1.sId },
+              s2: { name: route.s2.name, sId: route.s2.sId },
+            },
+          ];
+        });
+
+        setRouteData(expandedData);
+      } catch (error) {
+        console.error("Error fetching route data:", error);
+      }
+    };
+
+    if (loggedIn) {
+      fetchRouteData();
+    }
+  }, [loggedIn]);
+
+  const handleRestart = async () => {
+    setUserRoutes([]);
+    setIsUserRoutesValid(false);
+    setEventi([]);
+    setTimer(false);
+
+    try {
+      const updatedUser = await getScore();
+      setUser((prevUser) => ({
+        ...prevUser,
+        score: updatedUser.score,
+      }));
+
+      await fetchGameData();
+    } catch (error) {
+      console.error(
+        "Errore nel recupero dello score aggiornato dal DB:",
+        error,
+      );
+    }
+  };
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <Routes>
+      <Route
+        element={
+          <NavigationBar
+            loggedIn={loggedIn}
+            handleLogout={handleLogout}
+            nickname={nickname}
+          />
+        }
+      >
+        <Route
+          path={PATHS.home}
+          element={<MetroMap loggedIn={loggedIn} onRestart={handleRestart} />}
+        />
+        <Route
+          path={PATHS.percorso}
+          element={
+            <RouteTable
+              loggedIn={loggedIn}
+              startStation={startStation}
+              endStation={endStation}
+              // monete={score}
+              routeData={routeData}
+              userRoutes={userRoutes}
+              handleRouteSelection={handleRouteSelection}
+              handleRouteDeselection={handleRouteDeselection}
+              removeAllUserRoutes={removeAllUserRoutes}
+              validateUserRoutes={validateUserRoutes}
+              fetchEvents={fetchEvents}
+              timeOver={timer}
+              setTimeOver={setTimeOver}
+              handleRestart={handleRestart}
+              //! PER DEBUG
+              percorsiPossibili={percorsiPossibili}
+            />
+          }
+        />
+        <Route
+          path={PATHS.classifica}
+          element={<Ranking loggedIn={loggedIn} nickname={nickname} />}
+        />
+        <Route path={PATHS.regole} element={<Regole />} />
 
-      <div className="ticks"></div>
+        <Route
+          path={PATHS.login}
+          element={
+            <LoginForm handleLogin={handleLogin} loginError={loginError} />
+          }
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <Route path="*" element={<UrlNotDefined />} />
+      </Route>
+      <Route
+        path={PATHS.eventi}
+        element={
+          <EventPage
+            previousUserScore={score}
+            loggedIn={loggedIn}
+            userRoutes={userRoutes}
+            eventi={eventi}
+            isUserRoutesValid={isUserRoutesValid}
+            onRestart={handleRestart}
+          />
+        }
+      />
+    </Routes>
+  );
 }
 
-export default App
+export default App;
