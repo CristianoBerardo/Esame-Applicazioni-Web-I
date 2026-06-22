@@ -6,7 +6,6 @@ import { PATHS } from "../config/path";
 export default function SelectedRoutes({
   userRoutes,
   validateUserRoutes,
-  fetchEvents,
   setTimeOver,
   removeAllUserRoutes,
 }) {
@@ -50,7 +49,6 @@ export default function SelectedRoutes({
             className="mt-3 me-3"
             onClick={() => {
               validateUserRoutes();
-              fetchEvents(userRoutes.length); // Fetch events based on selected routes
               setTimeOver();
             }}
           >

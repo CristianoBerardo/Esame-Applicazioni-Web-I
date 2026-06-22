@@ -16,4 +16,25 @@ const getGame = async () => {
   }
 };
 
-export { getGame };
+const submitGame = async (data) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/v1/game/submit`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      console.log("Error submitting game data");
+    }
+
+    return response.json();
+  } catch (error) {
+    console.log("Error submitting game data:", error);
+  }
+};
+
+export { getGame, submitGame };

@@ -1,3 +1,5 @@
+import { getRoutes } from "../dao/route.js";
+
 function buildAdjacencyList(rotte) {
   const graph = new Map();
 
@@ -17,6 +19,16 @@ function buildAdjacencyList(rotte) {
 
   return graph;
 }
+
+let graph = null;
+
+const getGraph = async () => {
+  if (!graph) {
+    const rotte = await getRoutes();
+    graph = buildAdjacencyList(rotte);
+  }
+  return graph;
+};
 
 function findValidEndStations(stazioneInizio, graph, minDistance = 4) {
   const distances = {}; // Tiene traccia della distanza da stazioneInizio a ogni stazione
@@ -55,7 +67,7 @@ function findValidEndStations(stazioneInizio, graph, minDistance = 4) {
  * Trova tutti i percorsi possibili tra una stazione di inizio e una di fine.
  * Ritorna un array di array, dove ogni sotto-array è un percorso (es. [[1, 2, 4], [1, 3, 4]])
  */
-function findAllPaths(stazioneInizio, stazioneFine, graph) {
+export function findAllPaths(stazioneInizio, stazioneFine, graph) {
   const allPaths = [];
   const visited = new Set(); // Per evitare cicli infiniti nello stesso percorso
 
@@ -92,13 +104,15 @@ function findAllPaths(stazioneInizio, stazioneFine, graph) {
   return allPaths;
 }
 
-import { getRoutes } from "../dao/route.js";
+let stazioneInizio = null;
+let stazioneFine = null;
 
 export const generaPartita = async () => {
-  const rotte = await getRoutes();
+  // const rotte = await getRoutes();
 
-  //  grafo in memoria
-  const graph = buildAdjacencyList(rotte);
+  // const graph = buildAdjacencyList(rotte);
+
+  graph = await getGraph();
 
   // Ottieni la lista di tutte le stazioni uniche presenti nel grafo
   const tutteLeStazioni = Array.from(graph.keys());
@@ -137,7 +151,7 @@ export const generaPartita = async () => {
   );
   const stazioneFine = candidatiValidi[randomCandidatoIndex];
 
-  // 5. TROVA TUTTI I PERCORSI POSSIBILI TRA LE DUE STAZIONI
+  // // 5. TROVA TUTTI I PERCORSI POSSIBILI TRA LE DUE STAZIONI
   const percorsiPossibili = findAllPaths(stazioneInizio, stazioneFine, graph);
 
   // Restituisci i dati della partita
@@ -146,4 +160,101 @@ export const generaPartita = async () => {
     stazioneFineId: stazioneFine,
     percorsiPossibili: percorsiPossibili, // Aggiunto questo!
   };
+};
+
+export const validate = (stazioneInizio, stazioneFine, percorsoUtente) => {
+  console.log("[DEBUG] percorsoUtente ricevuto da validate():");
+  console.dir(percorsoUtente, { depth: null });
+
+  // TROVA TUTTI I PERCORSI POSSIBILI TRA LE DUE STAZIONI
+  const percorsiPossibili = findAllPaths(stazioneInizio, stazioneFine, graph);
+
+  if (percorsoUtente.length === 0) {
+    return {
+      isValid: false,
+    };
+  }
+
+  // array di array di percorsi possibili [[1,5,10],[1,6,10]]
+  // console.log("Percorsi possibili:", percorsiPossibili);
+
+  // Controllo stazione di partenza
+  if (
+    percorsoUtente[0].s1.sId !== percorsiPossibili[0][0] &&
+    percorsoUtente[0].s2.sId !== percorsiPossibili[0][0]
+  ) {
+    return {
+      isValid: false,
+    };
+  }
+
+  // Controllo stazione di arrivo
+  if (
+    percorsoUtente[percorsoUtente.length - 1].s1.sId !==
+      percorsiPossibili[percorsiPossibili.length - 1][
+        percorsiPossibili[percorsiPossibili.length - 1].length - 1
+      ] &&
+    percorsoUtente[percorsoUtente.length - 1].s2.sId !==
+      percorsiPossibili[percorsiPossibili.length - 1][
+        percorsiPossibili[percorsiPossibili.length - 1].length - 1
+      ]
+  ) {
+    return {
+      isValid: false,
+    };
+  }
+
+  const filteredPercorsiPossibili = percorsiPossibili.filter(
+    (percorso) => percorso.length === percorsoUtente.length + 1,
+  );
+
+  if (filteredPercorsiPossibili.length === 0) {
+    return {
+      isValid: false,
+    };
+  }
+
+  let flag_percorso_valido = false;
+  for (const percorsoPossibile of filteredPercorsiPossibili) {
+    let candidatoValido = true;
+
+    for (let index = 0; index < percorsoPossibile.length - 1; index++) {
+      // controllo le coppie
+
+      const stazione1 = percorsoUtente[index].s1.sId;
+      const stazione2 = percorsoUtente[index].s2.sId;
+
+      const primaStazionePercorsoPossibile = percorsoPossibile[index];
+      const secondaStazionePercorsoPossibile = percorsoPossibile[index + 1];
+
+      if (
+        (stazione1 === primaStazionePercorsoPossibile &&
+          stazione2 === secondaStazionePercorsoPossibile) ||
+        (stazione1 === secondaStazionePercorsoPossibile &&
+          stazione2 === primaStazionePercorsoPossibile)
+      ) {
+      } else {
+        candidatoValido = false;
+        break;
+      }
+    }
+
+    if (candidatoValido) {
+      flag_percorso_valido = true;
+      break;
+    }
+  }
+
+  stazioneInizio = null;
+  stazioneFine = null;
+
+  if (flag_percorso_valido) {
+    return {
+      isValid: true,
+    };
+  } else {
+    return {
+      isValid: false,
+    };
+  }
 };

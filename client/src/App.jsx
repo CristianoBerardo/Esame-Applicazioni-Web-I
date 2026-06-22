@@ -1,8 +1,7 @@
 import "bootstrap/dist/css/bootstrap.min.css";
 import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router";
-import { getRandomEvent } from "./api/event";
-import { getGame } from "./api/game";
+import { getGame, submitGame } from "./api/game";
 import { getRoutes } from "./api/route";
 import { getStation } from "./api/station";
 import { getScore, logIn, logOut } from "./api/user";
@@ -15,7 +14,6 @@ import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
 import RouteTable from "./components/RouteTable";
 import UrlNotDefined from "./components/UrlNotDefined";
-import { DEBUG_MODE } from "./config/debug_mode";
 import { PATHS } from "./config/path";
 
 function App() {
@@ -35,6 +33,11 @@ function App() {
   const [timer, setTimer] = useState(false);
 
   const [loginError, setLoginError] = useState(false);
+
+  const [stazioneInizioId, setStazioneInizioId] = useState("");
+  const [stazioneFineId, setStazioneFineId] = useState("");
+
+  const [remainingCoins, setRemainingCoins] = useState(0);
 
   const navigate = useNavigate();
 
@@ -84,131 +87,149 @@ function App() {
     setUserRoutes([]);
   };
 
-  const validateUserRoutes = () => {
+  const validateUserRoutes = async () => {
     // array di coppie di percorsi  [{1-5},{5-10}]
 
-    if (DEBUG_MODE) {
-      console.log(userRoutes);
-    }
+    // const soloIds = userRoutes.flatMap((route) => [route.s1.sId, route.s2.sId]);
+    const response = await submitGame({
+      stazionePartenza: stazioneInizioId,
+      stazioneArrivo: stazioneFineId,
+      tratteSelezionateUtente: userRoutes,
+    });
+    // in response ho
+    // isValid -> booleano per dire se è valido o meno
+    // events; -> contine un evento id, nome, effetto + il remaining coins
+    // remainingCoins; -> final score/coins
+    console.log("Response from server:", response);
 
-    if (userRoutes.length === 0) {
-      setIsUserRoutesValid(false);
-      return;
-    }
+    setIsUserRoutesValid(response.isValid);
+    setEventi(response.events);
+    setRemainingCoins(response.remainingCoins);
 
-    // array di array di percorsi possibili [[1,5,10],[1,6,10]]
-    // console.log("Percorsi possibili:", percorsiPossibili);
+    // if (DEBUG_MODE) {
+    //   console.log(userRoutes);
+    // }
 
-    // Controllo stazione di partenza
-    if (
-      userRoutes[0].s1.sId !== percorsiPossibili[0][0] &&
-      userRoutes[0].s2.sId !== percorsiPossibili[0][0]
-    ) {
-      if (DEBUG_MODE) {
-        console.log("Controllo stazione di partenza fallito");
-      }
-      setIsUserRoutesValid(false);
-      return;
-    }
+    // if (userRoutes.length === 0) {
+    //   setIsUserRoutesValid(false);
+    //   return;
+    // }
 
-    // Controllo stazione di arrivo
-    if (
-      userRoutes[userRoutes.length - 1].s1.sId !==
-        percorsiPossibili[percorsiPossibili.length - 1][
-          percorsiPossibili[percorsiPossibili.length - 1].length - 1
-        ] &&
-      userRoutes[userRoutes.length - 1].s2.sId !==
-        percorsiPossibili[percorsiPossibili.length - 1][
-          percorsiPossibili[percorsiPossibili.length - 1].length - 1
-        ]
-    ) {
-      if (DEBUG_MODE) {
-        console.log("Controllo stazione di arrivo fallito");
-      }
-      setIsUserRoutesValid(false);
-      return;
-    }
+    // // array di array di percorsi possibili [[1,5,10],[1,6,10]]
+    // // console.log("Percorsi possibili:", percorsiPossibili);
 
-    const filteredPercorsiPossibili = percorsiPossibili.filter(
-      (percorso) => percorso.length === userRoutes.length + 1,
-    );
+    // // Controllo stazione di partenza
+    // if (
+    //   userRoutes[0].s1.sId !== percorsiPossibili[0][0] &&
+    //   userRoutes[0].s2.sId !== percorsiPossibili[0][0]
+    // ) {
+    //   if (DEBUG_MODE) {
+    //     console.log("Controllo stazione di partenza fallito");
+    //   }
+    //   setIsUserRoutesValid(false);
+    //   return;
+    // }
 
-    if (DEBUG_MODE) {
-      console.log("Percorsi possibili filtrati:", filteredPercorsiPossibili);
-    }
+    // // Controllo stazione di arrivo
+    // if (
+    //   userRoutes[userRoutes.length - 1].s1.sId !==
+    //     percorsiPossibili[percorsiPossibili.length - 1][
+    //       percorsiPossibili[percorsiPossibili.length - 1].length - 1
+    //     ] &&
+    //   userRoutes[userRoutes.length - 1].s2.sId !==
+    //     percorsiPossibili[percorsiPossibili.length - 1][
+    //       percorsiPossibili[percorsiPossibili.length - 1].length - 1
+    //     ]
+    // ) {
+    //   if (DEBUG_MODE) {
+    //     console.log("Controllo stazione di arrivo fallito");
+    //   }
+    //   setIsUserRoutesValid(false);
+    //   return;
+    // }
 
-    if (filteredPercorsiPossibili.length === 0) {
-      if (DEBUG_MODE) {
-        console.log(
-          "Nessun percorso possibile corrisponde alla lunghezza dei percorsi utente",
-        );
-      }
-      setIsUserRoutesValid(false);
-      return;
-    }
+    // const filteredPercorsiPossibili = percorsiPossibili.filter(
+    //   (percorso) => percorso.length === userRoutes.length + 1,
+    // );
 
-    let indexTrattoUtente = 0;
-    let flag_percorso_valido = true;
-    for (const percorsoPossibile of filteredPercorsiPossibili) {
-      for (
-        let index = 0;
-        index < percorsoPossibile.length - 1;
-        index++, indexTrattoUtente++
-      ) {
-        flag_percorso_valido = true;
-        // controllo le coppie
+    // if (DEBUG_MODE) {
+    //   console.log("Percorsi possibili filtrati:", filteredPercorsiPossibili);
+    // }
 
-        const stazione1 = userRoutes[indexTrattoUtente].s1.sId;
-        const stazione2 = userRoutes[indexTrattoUtente].s2.sId;
+    // if (filteredPercorsiPossibili.length === 0) {
+    //   if (DEBUG_MODE) {
+    //     console.log(
+    //       "Nessun percorso possibile corrisponde alla lunghezza dei percorsi utente",
+    //     );
+    //   }
+    //   setIsUserRoutesValid(false);
+    //   return;
+    // }
 
-        const primaStazionePercorsoPossibile = percorsoPossibile[index];
-        const secondaStazionePercorsoPossibile = percorsoPossibile[index + 1];
+    // let indexTrattoUtente = 0;
+    // let flag_percorso_valido = true;
+    // for (const percorsoPossibile of filteredPercorsiPossibili) {
+    //   for (
+    //     let index = 0;
+    //     index < percorsoPossibile.length - 1;
+    //     index++, indexTrattoUtente++
+    //   ) {
+    //     flag_percorso_valido = true;
+    //     // controllo le coppie
 
-        if (DEBUG_MODE) {
-          console.log(
-            `Controllo coppia utente (${stazione1}, ${stazione2}) con percorso possibile (${primaStazionePercorsoPossibile}, ${secondaStazionePercorsoPossibile})\n`,
-          );
-        }
+    //     const stazione1 = userRoutes[indexTrattoUtente].s1.sId;
+    //     const stazione2 = userRoutes[indexTrattoUtente].s2.sId;
 
-        if (
-          (stazione1 === primaStazionePercorsoPossibile &&
-            stazione2 === secondaStazionePercorsoPossibile) ||
-          (stazione1 === secondaStazionePercorsoPossibile &&
-            stazione2 === primaStazionePercorsoPossibile)
-        ) {
-          if (DEBUG_MODE) {
-            console.log("Coppia utente valida");
-          }
-        } else {
-          flag_percorso_valido = false;
-          break;
+    //     const primaStazionePercorsoPossibile = percorsoPossibile[index];
+    //     const secondaStazionePercorsoPossibile = percorsoPossibile[index + 1];
 
-          // altrimenti se non faccio brake non mi controlla tutti gli altri possibili percorsi esistenti possibili
+    //     if (DEBUG_MODE) {
+    //       console.log(
+    //         `Controllo coppia utente (${stazione1}, ${stazione2}) con percorso possibile (${primaStazionePercorsoPossibile}, ${secondaStazionePercorsoPossibile})\n`,
+    //       );
+    //     }
 
-          // setIsUserRoutesValid(false);
-          // return;
-        }
-      }
-    }
+    //     if (
+    //       (stazione1 === primaStazionePercorsoPossibile &&
+    //         stazione2 === secondaStazionePercorsoPossibile) ||
+    //       (stazione1 === secondaStazionePercorsoPossibile &&
+    //         stazione2 === primaStazionePercorsoPossibile)
+    //     ) {
+    //       if (DEBUG_MODE) {
+    //         console.log("Coppia utente valida");
+    //       }
+    //     } else {
+    //       flag_percorso_valido = false;
+    //       break;
 
-    if (flag_percorso_valido) setIsUserRoutesValid(true);
-    else setIsUserRoutesValid(false);
+    //       // altrimenti se non faccio brake non mi controlla tutti gli altri possibili percorsi esistenti possibili
+
+    //       // setIsUserRoutesValid(false);
+    //       // return;
+    //     }
+    //   }
+    // }
+
+    // if (flag_percorso_valido) setIsUserRoutesValid(true);
+    // else setIsUserRoutesValid(false);
   };
 
-  const fetchEvents = async (eventsNumber) => {
-    try {
-      const events = await getRandomEvent(eventsNumber);
-      setEventi(events);
-    } catch (error) {
-      console.log("Error fetching events data:", error);
-    }
-  };
+  // const fetchEvents = async (eventsNumber) => {
+  //   try {
+  //     const events = await getRandomEvent(eventsNumber);
+  //     setEventi(events);
+  //   } catch (error) {
+  //     console.log("Error fetching events data:", error);
+  //   }
+  // };
 
   const fetchGameData = async () => {
     try {
       const gameData = await getGame();
       const stazioneInizio = gameData.stazioneInizioId;
+      setStazioneInizioId(stazioneInizio);
       const stazioneFine = gameData.stazioneFineId;
+      setStazioneFineId(stazioneFine);
 
       const stazioneInizioName = await getStation(stazioneInizio);
       const stazioneFineName = await getStation(stazioneFine);
@@ -306,7 +327,7 @@ function App() {
               handleRouteDeselection={handleRouteDeselection}
               removeAllUserRoutes={removeAllUserRoutes}
               validateUserRoutes={validateUserRoutes}
-              fetchEvents={fetchEvents}
+              // fetchEvents={fetchEvents}
               timeOver={timer}
               setTimeOver={setTimeOver}
               handleRestart={handleRestart}
@@ -334,10 +355,10 @@ function App() {
         path={PATHS.eventi}
         element={
           <EventPage
-            previousUserScore={score}
             loggedIn={loggedIn}
             userRoutes={userRoutes}
             eventi={eventi}
+            remainingCoins={remainingCoins}
             isUserRoutesValid={isUserRoutesValid}
             onRestart={handleRestart}
           />
