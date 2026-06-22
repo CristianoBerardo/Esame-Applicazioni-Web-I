@@ -27,13 +27,9 @@ const submitGame = async (data) => {
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      console.log("Error submitting game data");
-    }
-
     return response.json();
   } catch (error) {
-    console.log("Error submitting game data:", error);
+    console.log("Error", error);
   }
 };
 
