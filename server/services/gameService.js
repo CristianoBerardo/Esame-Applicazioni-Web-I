@@ -151,7 +151,7 @@ export const generaPartita = async () => {
   );
   const stazioneFine = candidatiValidi[randomCandidatoIndex];
 
-  // // 5. TROVA TUTTI I PERCORSI POSSIBILI TRA LE DUE STAZIONI
+  // TROVA TUTTI I PERCORSI POSSIBILI TRA LE DUE STAZIONI
   const percorsiPossibili = findAllPaths(stazioneInizio, stazioneFine, graph);
 
   // Restituisci i dati della partita

@@ -28,19 +28,6 @@ const logOut = async () => {
   }
 };
 
-// ! Da capire se serva o meno
-const getUserInfo = async () => {
-  const response = await fetch(`${API_BASE_URL}/v1/sessions`, {
-    credentials: "include",
-  });
-  const user = await response.json();
-  if (response.ok) {
-    return user;
-  } else {
-    throw user.error;
-  }
-};
-
 const getRanking = async () => {
   const response = await fetch(`${API_BASE_URL}/v1/users/rank`, {
     credentials: "include",
@@ -92,4 +79,4 @@ const getScore = async () => {
   }
 };
 
-export { getRanking, getScore, getUserInfo, logIn, logOut, setScore };
+export { getRanking, getScore, logIn, logOut, setScore };

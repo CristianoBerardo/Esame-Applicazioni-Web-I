@@ -3,7 +3,7 @@ import { Button, Col, Container, Row, Table } from "react-bootstrap";
 import { Link } from "react-router";
 import { setScore } from "../api/user";
 import { PATHS } from "../config/path";
-import { COUNTDOWN_SPEED, NUMERO_MONETE_INIZIALI } from "../config/start_game";
+import { COUNTDOWN_SPEED } from "../config/start_game";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 import Monete from "./Monete";
 

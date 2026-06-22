@@ -34,10 +34,9 @@ export default function SelectedRoutes({
             variant="outline-danger"
             className="mt-3"
             onClick={() => {
-              // setUserRoutes([]);
               removeAllUserRoutes();
             }}
-            style={{marginRight: "1rem"}}
+            style={{ marginRight: "1rem" }}
           >
             Cancella
           </Button>

@@ -25,7 +25,6 @@ export default function RouteTable({
   handleRouteDeselection,
   removeAllUserRoutes,
   validateUserRoutes,
-  // fetchEvents,
   setTimeOver,
   timeOver,
   handleRestart,
@@ -36,7 +35,6 @@ export default function RouteTable({
 
   const handleTimerOver = () => {
     validateUserRoutes();
-    // fetchEvents(userRoutes.length);
     setTimeOver();
     navigate(PATHS.eventi);
   };
@@ -82,7 +80,6 @@ export default function RouteTable({
                     <SelectedRoutes
                       userRoutes={userRoutes}
                       validateUserRoutes={validateUserRoutes}
-                      // fetchEvents={fetchEvents}
                       setTimeOver={setTimeOver}
                       removeAllUserRoutes={removeAllUserRoutes}
                     />
