@@ -3,7 +3,7 @@ import { Button, Col, Container, Row, Table } from "react-bootstrap";
 import { Link } from "react-router";
 import { setScore } from "../api/user";
 import { PATHS } from "../config/path";
-import { COUNTDOWN_SPEED, NUMERO_MONETE_INIZIALI } from "../config/start_game";
+import { COUNTDOWN_SPEED } from "../config/start_game";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 import Monete from "./Monete";
 
@@ -12,6 +12,7 @@ export default function EventPage({
   userRoutes,
   isUserRoutesValid,
   eventi,
+  remainingCoins,
   onRestart,
 }) {
   const [visualizeRoute, setVisualizeRoute] = useState([]);
@@ -57,7 +58,7 @@ export default function EventPage({
       return;
     }
     let currentIndex = 0;
-    let currentMonete = NUMERO_MONETE_INIZIALI;
+    // let currentMonete = NUMERO_MONETE_INIZIALI;
 
     const timerId = setInterval(() => {
       if (currentIndex < eventi.length) {
@@ -65,10 +66,10 @@ export default function EventPage({
 
         setVisualizzaEventi((prev) => [...prev, elementToAdd]);
 
-        const effect = parseInt(elementToAdd.effect);
-        const newMonete = currentMonete + effect;
-        currentMonete = newMonete >= 0 ? newMonete : 0;
-        setMonete(currentMonete);
+        // const effect = parseInt(elementToAdd.effect);
+        // const newMonete = currentMonete + effect;
+        // currentMonete = newMonete >= 0 ? newMonete : 0;
+        setMonete(eventi[currentIndex].coins);
 
         currentIndex++;
       } else {
@@ -77,12 +78,12 @@ export default function EventPage({
         // Una volta visualizzato il percorso invio una richiesta al server per salvare lo score
 
         setVisualizzatoTutto(true);
-        setNewScore(currentMonete);
+        setNewScore(remainingCoins);
       }
     }, COUNTDOWN_SPEED);
 
     return () => clearInterval(timerId);
-  }, [eventi, isUserRoutesValid]);
+  }, [eventi, isUserRoutesValid, remainingCoins]);
 
   const handleRestart = () => {
     onRestart();

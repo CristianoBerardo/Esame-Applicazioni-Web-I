@@ -1,8 +1,7 @@
 import "bootstrap/dist/css/bootstrap.min.css";
 import { useEffect, useState } from "react";
 import { Route, Routes, useNavigate } from "react-router";
-import { getRandomEvent } from "./api/event";
-import { getGame } from "./api/game";
+import { getGame, submitGame } from "./api/game";
 import { getRoutes } from "./api/route";
 import { getStation } from "./api/station";
 import { getScore, logIn, logOut } from "./api/user";
@@ -15,12 +14,11 @@ import Ranking from "./components/Ranking";
 import Regole from "./components/Regole";
 import RouteTable from "./components/RouteTable";
 import UrlNotDefined from "./components/UrlNotDefined";
-import { DEBUG_MODE } from "./config/debug_mode";
 import { PATHS } from "./config/path";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(false);
-  const [{ nickname, score }, setUser] = useState({ nickname: "", score: 0 });
+  const [{ nickname }, setUser] = useState({ nickname: "" });
   const [startStation, setStartStation] = useState("");
   const [endStation, setEndStation] = useState("");
   const [percorsiPossibili, setPercorsiPossibili] = useState([]);
@@ -31,10 +29,16 @@ function App() {
   const [isUserRoutesValid, setIsUserRoutesValid] = useState(false);
 
   const [eventi, setEventi] = useState([]);
+  const [remainingCoins, setRemainingCoins] = useState(0);
 
   const [timer, setTimer] = useState(false);
 
   const [loginError, setLoginError] = useState(false);
+
+  const [stazioneInizioId, setStazioneInizioId] = useState("");
+  const [stazioneFineId, setStazioneFineId] = useState("");
+
+  
 
   const navigate = useNavigate();
 
@@ -84,131 +88,25 @@ function App() {
     setUserRoutes([]);
   };
 
-  const validateUserRoutes = () => {
-    // array di coppie di percorsi  [{1-5},{5-10}]
+  const validateUserRoutes = async () => {
+    const response = await submitGame({
+      stazionePartenza: stazioneInizioId,
+      stazioneArrivo: stazioneFineId,
+      tratteSelezionateUtente: userRoutes,
+    });
 
-    if (DEBUG_MODE) {
-      console.log(userRoutes);
-    }
-
-    if (userRoutes.length === 0) {
-      setIsUserRoutesValid(false);
-      return;
-    }
-
-    // array di array di percorsi possibili [[1,5,10],[1,6,10]]
-    // console.log("Percorsi possibili:", percorsiPossibili);
-
-    // Controllo stazione di partenza
-    if (
-      userRoutes[0].s1.sId !== percorsiPossibili[0][0] &&
-      userRoutes[0].s2.sId !== percorsiPossibili[0][0]
-    ) {
-      if (DEBUG_MODE) {
-        console.log("Controllo stazione di partenza fallito");
-      }
-      setIsUserRoutesValid(false);
-      return;
-    }
-
-    // Controllo stazione di arrivo
-    if (
-      userRoutes[userRoutes.length - 1].s1.sId !==
-        percorsiPossibili[percorsiPossibili.length - 1][
-          percorsiPossibili[percorsiPossibili.length - 1].length - 1
-        ] &&
-      userRoutes[userRoutes.length - 1].s2.sId !==
-        percorsiPossibili[percorsiPossibili.length - 1][
-          percorsiPossibili[percorsiPossibili.length - 1].length - 1
-        ]
-    ) {
-      if (DEBUG_MODE) {
-        console.log("Controllo stazione di arrivo fallito");
-      }
-      setIsUserRoutesValid(false);
-      return;
-    }
-
-    const filteredPercorsiPossibili = percorsiPossibili.filter(
-      (percorso) => percorso.length === userRoutes.length + 1,
-    );
-
-    if (DEBUG_MODE) {
-      console.log("Percorsi possibili filtrati:", filteredPercorsiPossibili);
-    }
-
-    if (filteredPercorsiPossibili.length === 0) {
-      if (DEBUG_MODE) {
-        console.log(
-          "Nessun percorso possibile corrisponde alla lunghezza dei percorsi utente",
-        );
-      }
-      setIsUserRoutesValid(false);
-      return;
-    }
-
-    let indexTrattoUtente = 0;
-    let flag_percorso_valido = true;
-    for (const percorsoPossibile of filteredPercorsiPossibili) {
-      for (
-        let index = 0;
-        index < percorsoPossibile.length - 1;
-        index++, indexTrattoUtente++
-      ) {
-        flag_percorso_valido = true;
-        // controllo le coppie
-
-        const stazione1 = userRoutes[indexTrattoUtente].s1.sId;
-        const stazione2 = userRoutes[indexTrattoUtente].s2.sId;
-
-        const primaStazionePercorsoPossibile = percorsoPossibile[index];
-        const secondaStazionePercorsoPossibile = percorsoPossibile[index + 1];
-
-        if (DEBUG_MODE) {
-          console.log(
-            `Controllo coppia utente (${stazione1}, ${stazione2}) con percorso possibile (${primaStazionePercorsoPossibile}, ${secondaStazionePercorsoPossibile})\n`,
-          );
-        }
-
-        if (
-          (stazione1 === primaStazionePercorsoPossibile &&
-            stazione2 === secondaStazionePercorsoPossibile) ||
-          (stazione1 === secondaStazionePercorsoPossibile &&
-            stazione2 === primaStazionePercorsoPossibile)
-        ) {
-          if (DEBUG_MODE) {
-            console.log("Coppia utente valida");
-          }
-        } else {
-          flag_percorso_valido = false;
-          break;
-
-          // altrimenti se non faccio brake non mi controlla tutti gli altri possibili percorsi esistenti possibili
-
-          // setIsUserRoutesValid(false);
-          // return;
-        }
-      }
-    }
-
-    if (flag_percorso_valido) setIsUserRoutesValid(true);
-    else setIsUserRoutesValid(false);
-  };
-
-  const fetchEvents = async (eventsNumber) => {
-    try {
-      const events = await getRandomEvent(eventsNumber);
-      setEventi(events);
-    } catch (error) {
-      console.log("Error fetching events data:", error);
-    }
+    setIsUserRoutesValid(response.isValid);
+    setEventi(response.events);
+    setRemainingCoins(response.remainingCoins);
   };
 
   const fetchGameData = async () => {
     try {
       const gameData = await getGame();
       const stazioneInizio = gameData.stazioneInizioId;
+      setStazioneInizioId(stazioneInizio);
       const stazioneFine = gameData.stazioneFineId;
+      setStazioneFineId(stazioneFine);
 
       const stazioneInizioName = await getStation(stazioneInizio);
       const stazioneFineName = await getStation(stazioneFine);
@@ -290,7 +188,9 @@ function App() {
       >
         <Route
           path={PATHS.home}
-          element={<MetroMap loggedIn={loggedIn} onRestart={handleRestart} />}
+          element={
+            <MetroMap loggedIn={loggedIn} handleRestart={handleRestart} />
+          }
         />
         <Route
           path={PATHS.percorso}
@@ -299,14 +199,12 @@ function App() {
               loggedIn={loggedIn}
               startStation={startStation}
               endStation={endStation}
-              // monete={score}
               routeData={routeData}
               userRoutes={userRoutes}
               handleRouteSelection={handleRouteSelection}
               handleRouteDeselection={handleRouteDeselection}
               removeAllUserRoutes={removeAllUserRoutes}
               validateUserRoutes={validateUserRoutes}
-              fetchEvents={fetchEvents}
               timeOver={timer}
               setTimeOver={setTimeOver}
               handleRestart={handleRestart}
@@ -329,20 +227,20 @@ function App() {
         />
 
         <Route path="*" element={<UrlNotDefined />} />
+        <Route
+          path={PATHS.eventi}
+          element={
+            <EventPage
+              loggedIn={loggedIn}
+              userRoutes={userRoutes}
+              eventi={eventi}
+              remainingCoins={remainingCoins}
+              isUserRoutesValid={isUserRoutesValid}
+              onRestart={handleRestart}
+            />
+          }
+        />
       </Route>
-      <Route
-        path={PATHS.eventi}
-        element={
-          <EventPage
-            previousUserScore={score}
-            loggedIn={loggedIn}
-            userRoutes={userRoutes}
-            eventi={eventi}
-            isUserRoutesValid={isUserRoutesValid}
-            onRestart={handleRestart}
-          />
-        }
-      />
     </Routes>
   );
 }

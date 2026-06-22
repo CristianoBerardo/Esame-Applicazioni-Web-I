@@ -16,4 +16,21 @@ const getGame = async () => {
   }
 };
 
-export { getGame };
+const submitGame = async (data) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/v1/game/submit`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(data),
+    });
+
+    return response.json();
+  } catch (error) {
+    console.log("Error", error);
+  }
+};
+
+export { getGame, submitGame };

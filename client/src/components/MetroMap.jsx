@@ -5,7 +5,7 @@ import metro from "../assets/metro.png";
 import { PATHS } from "../config/path";
 import MessageIfNoLoggedIn from "./MessageIfNoLoggedIn";
 
-export default function MetroMap({ loggedIn }) {
+export default function MetroMap({ loggedIn, handleRestart }) {
   return (
     <>
       {!loggedIn && <MessageIfNoLoggedIn />}
@@ -22,7 +22,6 @@ export default function MetroMap({ loggedIn }) {
                 className="img-fluid mt-3"
                 style={{ width: "45%" }}
               />
-              {/* </Row> */}
             </Col>
             <Col className="d-flex flex-column justify-content-center align-items-center">
               <img
@@ -52,6 +51,7 @@ export default function MetroMap({ loggedIn }) {
                 to={PATHS.percorso}
                 variant="outline-primary"
                 className="mt-3"
+                onClick={handleRestart}
               >
                 Inizia partita
               </Button>
