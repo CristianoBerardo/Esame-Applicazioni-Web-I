@@ -39,7 +39,7 @@ Per abilitarla:
 
 ## React Client Application Routes
 
-- Route `/`: Pagina iniziale, non è possibile accedervi se non si è loggati. Si può vedere solo la classifica se non loggati altrimenti si visualizza la mappa della metropolitana di Vienna e cliccando _**Inizia partita**_ si viene portati alla pagina di gioco.
+- Route `/`: Pagina iniziale, non è possibile accedervi se non si è loggati. Si può vedere solo le regole se non loggati altrimenti si visualizza la mappa della metropolitana di Vienna e cliccando _**Inizia partita**_ si viene portati alla pagina di gioco.
 - Route `/login`: Pagina di login, permette agli utenti registrati di accedere all'applicazione.
 - Route `/classifica`: Pagina che permette di visualizzare le posizioni degli utenti dell'applicazione in base a quante monete hanno raccolto fino a quel momento.
 - Route `/regole`: Pagina che mostra le regole del gioco.
