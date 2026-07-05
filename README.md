@@ -4,9 +4,42 @@
 
 ## Studente: s361566 BERARDO CRISTIANO
 
+## Come eseguire il progetto
+
+1. Clonare il repository
+2. Eseguire `npm install` nella directory del client e del server
+
+   ```shell
+   cd client
+   npm install
+
+   cd ../server
+   npm install
+   ```
+
+3. Eseguire `npm run dev` nella directory del client e del server
+
+   ```shell
+   cd client
+   npm run dev
+
+   cd ../server
+   npm run dev
+   ```
+
+## Debug mode
+
+Per facilitare lo sviluppo di questo gioco ho implementato una modalità di debug che permette di visualizzare a frontend tutti i percorsi possibili tra la
+stazione di partenza e quella di arrivo.
+
+Per abilitarla:
+
+1. Aprire il file `client\src\config\debug_mode.js`
+2. Impostare il valore della variabile `DEBUG_MODE` su `true`
+
 ## React Client Application Routes
 
-- Route `/`: Pagina iniziale, non è possibile accedervi se non si è loggati. Si può vedere solo la classifica se non loggati altrimenti si visualizza la mappa della metropolitana di Vienna e cliccando _**Inizia partita**_ si viene portati alla pagina di gioco.
+- Route `/`: Pagina iniziale, non è possibile accedervi se non si è loggati. Si può vedere solo le regole se non loggati altrimenti si visualizza la mappa della metropolitana di Vienna e cliccando _**Inizia partita**_ si viene portati alla pagina di gioco.
 - Route `/login`: Pagina di login, permette agli utenti registrati di accedere all'applicazione.
 - Route `/classifica`: Pagina che permette di visualizzare le posizioni degli utenti dell'applicazione in base a quante monete hanno raccolto fino a quel momento.
 - Route `/regole`: Pagina che mostra le regole del gioco.
